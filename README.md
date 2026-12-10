@@ -1,1 +1,297 @@
-# eGenius_frontend
+# Java-Frontend-Axios
+
+Static HTML / CSS / vanilla JavaScript (ES modules) front-end for the Java backend
+(`https://qa-backend.egenius.in/api/v1`, Swagger: `/api/swagger-ui/index.html`, spec: `/api/v3/api-docs`).
+The screens copy the look of the Laravel `egenius-multitenant-dashboard` pages.
+
+**This folder uses Axios** (vendored ESM build, `assets/vendor/axios/axios.min.js`) for all HTTP calls. Its sibling `Java-Frontend` is the same project written with the native `fetch`.
+Pages, business, data and presentation code are kept in step between the two folders; only `core/axiosClient.js` and `core/httpClient.js` (HTTP), `core/endpoints.js` / `core/env.js` (paths and environments) and the auth / session code differ on purpose.
+
+## Run
+
+```
+php -S localhost:3000        (or: npx serve -l 3000)
+```
+
+Open **http://localhost:3000/** (redirects to login or the dashboard).
+Port **3000** is required: the QA API only allows CORS for `http://localhost:3000`.
+ES modules do not run from `file://`, so always use the http address.
+
+| Page | URL |
+|---|---|
+| Login | `http://localhost:3000/pages/login.html` |
+| Forgot password | `http://localhost:3000/pages/forgot-password.html` |
+| Reset password (link from the e-mail) | `http://localhost:3000/pages/reset-password.html?token=...` |
+| Dashboard | `http://localhost:3000/pages/dashboard.html` |
+| Service Roles | `http://localhost:3000/pages/configurations/service-roles.html` |
+| Religion | `http://localhost:3000/pages/configurations/religion.html` |
+| Nationality | `http://localhost:3000/pages/configurations/nationality.html` |
+| Blood Group | `http://localhost:3000/pages/configurations/blood-group.html` |
+| Caste Category | `http://localhost:3000/pages/configurations/caste-category.html` |
+| Admission Type | `http://localhost:3000/pages/configurations/admission-type.html` |
+| Division | `http://localhost:3000/pages/configurations/division.html` |
+| Department | `http://localhost:3000/pages/configurations/department.html` |
+| Designation | `http://localhost:3000/pages/configurations/designation.html` |
+| Room Type | `http://localhost:3000/pages/configurations/room-type.html` |
+| Room Category | `http://localhost:3000/pages/configurations/room-category.html` |
+| Standard | `http://localhost:3000/pages/configurations/standard.html` |
+| Standard Year | `http://localhost:3000/pages/configurations/standard-year.html` |
+| Fee Category Label | `http://localhost:3000/pages/configurations/fee-category-label.html` |
+| Fee Category | `http://localhost:3000/pages/configurations/fee-category.html` |
+| Fee Type | `http://localhost:3000/pages/configurations/fee-type.html` |
+| Fee Heading | `http://localhost:3000/pages/configurations/fee-heading.html` |
+| Academic Year | `http://localhost:3000/pages/configurations/academic-year.html` |
+| Roles | `http://localhost:3000/pages/configurations/role.html` |
+| Subjects | `http://localhost:3000/pages/configurations/subject.html` |
+| Staff Subcategory | `http://localhost:3000/pages/configurations/staff-sub-category.html` |
+| Modules | `http://localhost:3000/pages/developer/module.html` (edit: `pages/developer/edit-module.html?id=...`) |
+| Subject Activities | `http://localhost:3000/pages/configurations/subject-activities.html` (add: `add-subject-activity.html`, view / edit: `edit-subject-activity.html?subject=...`) |
+| Academic Year Mapping | `http://localhost:3000/pages/configurations/academic-year-mapping.html` |
+| Course Master | `http://localhost:3000/pages/configurations/course-master.html` |
+| Template Subcategory | `http://localhost:3000/pages/templates/template-subcategory.html` |
+| Sender & Entity Id | `http://localhost:3000/pages/configurations/sender-entity.html` |
+| Document Header | `http://localhost:3000/pages/configurations/document-header.html` |
+| SMS Templates | `http://localhost:3000/pages/templates/sms-templates.html` (add: `add-sms-template.html`, view / edit: `edit-sms-template.html?id=...`) |
+| Email Templates | `http://localhost:3000/pages/templates/email-templates.html` (add: `add-email-template.html`, view / edit: `edit-email-template.html?id=...`) |
+| Content Pages | `http://localhost:3000/pages/templates/content-pages.html` (add: `add-content-page.html`, view / edit: `edit-content-page.html?id=...`) |
+| Message Credit | `http://localhost:3000/pages/configurations/message-credits.html` (add: `add-message-credit.html?institution=...`) |
+| Certificate Mapping | `http://localhost:3000/pages/certificates-notifications/institution-certificate-mapping.html` (add: `add-institution-certificate-mapping.html`, view / edit: `edit-institution-certificate-mapping.html?id=...`) |
+| Dynamic Templates | `http://localhost:3000/pages/templates/dynamic-templates.html` (add: `add-dynamic-template.html`, view / edit: `edit-dynamic-template.html?id=...`) |
+| Institution Notification | `http://localhost:3000/pages/certificates-notifications/institution-notification.html` (add: `add-institution-notification.html`, view: `view-institution-notification.html?id=...`, deleted: `deleted-institution-notification.html`) |
+| Menu Permission | `http://localhost:3000/pages/configurations/service-module-permission.html` (add: `add-service-module-permission.html`, edit: `edit-service-module-permission.html?id=<roleId>`) |
+
+## Folder structure
+
+```
+Java-Frontend-Axios/
+├── index.html                    entry point: redirects to login or dashboard
+├── .gitignore
+├── pages/                        one HTML file per screen (markup only, no inline CSS or JS), grouped by module
+│   ├── login.html, forgot-password.html, reset-password.html   (fixed URLs: Java e-mails and redirects link to them)
+│   ├── dashboard.html
+│   ├── configurations/           simple masters (religion, nationality, blood-group, ...), role, service-roles, subject, course-master,
+│   │                             document-header, sender-entity, academic-year(-mapping), subject-activities, message-credits, service-module-permission (+ add / edit)
+│   ├── templates/                sms-templates, email-templates, dynamic-templates, content-pages, template-subcategory (+ add / edit pages)
+│   ├── certificates-notifications/   institution-certificate-mapping, institution-notification (+ add / edit / view / deleted pages)
+│   └── developer/                module, edit-module
+├── assets/
+│   ├── css/                      this project's own styles
+│   │   ├── dashboard.css         base styles for pages that do not load the theme
+│   │   ├── sidebar.css           sidebar component (every class starts with "app-")
+│   │   ├── layout.css            content area next to the sidebar, page banner
+│   │   ├── app-theme.css         the Laravel app's own overrides (copied as is)
+│   │   └── auth/auth.css, templates/email-template.css, certificates-notifications/notification.css, configurations/subject-activity.css, configurations/service-module-permission.css   (module CSS)
+│   ├── img/
+│   ├── vendor/                   third-party files copied from the Laravel dashboard (do not edit)
+│   │   ├── css/                  corporate-ui-dashboard (Bootstrap 5 theme), sweetalert2, datatables
+│   │   ├── js/                   popper, bootstrap, sweetalert2
+│   │   └── axios/                axios.min.js (ESM, pinned release), VERSION, LICENSE
+│   └── js/app/
+│       ├── core/                 axiosClient + httpClient (the ONLY HTTP code), endpoints (API paths), env (backend URL), config, tokenStore, storage, errors, notify, formUtils, dateUtils, textUtils
+│       ├── data/                 one API file per Swagger resource, in a module folder (auth/, configurations/, templates/, certificates-notifications/, developer/);
+│       │                         shared at the root: createResourceApi, index, menuApi, institutionOptionApi, templateOptionApi
+│       ├── business/             validation and rules, same module folders; shared at the root: createCrudService, createMasterService, createManySequentially, menuService, staticMenu
+│       └── presentation/
+│           ├── guards/           authGuard
+│           ├── components/       shared UI: sidebar, navbar, userMenu, dataTable, popup, dom, masterPage, reportError, ...
+│           └── pages/            one script per page, same module folders; the simple masters share components/masterPage.js
+├── docs/                         project documents (see the table below); docs/STRUCTURE.md = module layout and old-to-new path map
+└── README.md
+```
+
+## API endpoints and environments
+
+- All backend API paths live in `core/endpoints.js` (`ENDPOINTS`), relative to `CONFIG.API_BASE_URL + CONFIG.API_VERSION`. To add an endpoint,
+  add it there first, then use it in a `data/*Api.js` file. Never write an API path as a string anywhere else.
+- `data/index.js` is the one-stop import: `import { religionApi, authApi } from '../data/index.js'`.
+- The environment is chosen in `core/env.js`: set `ACTIVE_ENV` to one of the keys of `ENVIRONMENTS` (e.g. `local`, `qa`, `production`).
+- To override it at runtime, put one of these before the module scripts in the page:
+  `<script>window.APP_CONFIG = { ENV: 'local' }</script>` or `<script>window.APP_CONFIG = { API_BASE_URL: 'https://host/api' }</script>`.
+
+## Architecture rules
+
+Layers depend only downwards: `presentation` → `business` → `data` → `core`.
+
+- Only `core/axiosClient.js` and `core/httpClient.js` talk to the network, using Axios (vendored ESM build in `assets/vendor/axios/axios.min.js`, version in `VERSION`, no CDN tag).
+  `core/axiosClient.js` = the Axios instance + interceptors (bearer token, single-flight refresh on a 401, one retry, `ApiError` mapping).
+  `core/httpClient.js` = the `api.get/post/put/patch/delete` methods that unwrap the `{success, message, data, errors}` envelope.
+  To upgrade Axios, replace `axios.min.js` and `LICENSE` with the `dist/esm/axios.min.js` of a pinned release and update `VERSION`.
+- DOM code lives only in `presentation/`, `core/notify.js` and `core/formUtils.js`.
+- Browser storage is used only through `core/storage.js` and `core/tokenStore.js`.
+- Reads resolve the envelope's `data`. Write calls from `createResourceApi` (create, update, remove, restore) resolve `{ data, message }`; show the
+  server's `message` in the success popup and fall back to a fixed text when it is missing (the server omits empty fields).
+- In a submit handler, release the busy button (`setBusy(button, false)`) before awaiting a popup, so the button never stays on "Submitting...".
+- Server text is rendered with `textContent` only (never `innerHTML`). Use `presentation/components/dom.js` (`createElement`, `h`).
+- Page names and storage keys live only in `core/config.js`; the backend URL per environment in `core/env.js`; API paths in `core/endpoints.js`. Build page links with `pageUrl('pages/<module>/x.html')`, never by hand.
+- Never store or log the password; never log tokens.
+
+## Shared pieces (use these before writing new code)
+
+| Need | Use |
+|---|---|
+| Call an endpoint | `data/createResourceApi.js` (list, get, create, update, remove, deleted, restore, restoreAll) |
+| Validation + payload for a form | `business/createCrudService.js` |
+| Sidebar (static Laravel menu, see below) | `<aside id="sidebar" class="app-sidebar is-loading"></aside>` + `components/sidebar.js` |
+| Breadcrumb + avatar menu | `<nav id="pageNavbar" data-page-title="Role"></nav>` + `components/navbar.js` |
+| Logged-in user name, logout | `components/userMenu.js` (`data-bind="user-name"`, `data-action="logout"`) |
+| List table (search, sort, page size, paging; responsive: columns that do not fit hide behind a "+" row button, no horizontal scroll) | `components/dataTable.js` |
+| Success / warning / error popup | `components/popup.js` |
+| Required check, letters-only input, busy button | `core/formUtils.js` |
+| Login redirect, session-expired dialog, logout in other tabs | `guards/authGuard.js` + `components/sessionExpiredDialog.js` |
+
+## Sidebar menu (temporary: static, same as Laravel)
+
+The sidebar is a copy of `egenius-multitenant-dashboard/resources/views/ETPLSliderbar/sidebar.blade.php` (same labels, order, icons and submenus; items that are
+commented out in the Blade are not included). It lives in `business/staticMenu.js`; `business/menuService.js` turns each Laravel route into a page of this project.
+
+| Role (`whoami.role.label`, case-insensitive) | What the sidebar shows |
+|---|---|
+| `superadmin` | "Menu Permission" first, then the full list |
+| `developer` | Only Module, Payment Gateway, Fee Category Label, Actual Fee Category Label |
+| any other role | The full list: Dashboard, Organization/Institution, Users, Role, Transactions, Configurations (26 items), ..., Template Settings (2), Reports (4), Student Counts |
+
+Like Laravel, the menu does not depend on permissions; each page decides what to show (edit icon from the row's `actions`).
+Items whose page is not built yet are shown disabled with the tooltip "Coming soon".
+To go back to the Java API menu later, set `MENU_SOURCE: 'api'` in `core/config.js` (the API code in `menuService.js` is kept).
+
+## Authentication (Swagger "Auth" tag, Bearer tokens)
+
+Auth works only with the shared Java endpoints under `/api/v1/auth`; tokens are sent as `Authorization: Bearer` (no cookies).
+
+| Feature | Endpoint | Where |
+|---|---|---|
+| Login, logout | `POST /auth/login`, `POST /auth/logout` | `authService`, `loginPage.js`, `userMenu.js` |
+| Token refresh on 401 (single-flight, one retry) | `POST /auth/refresh` | `core/httpClient.js` |
+| Current user | `GET /auth/whoami` | `authService.getCurrentUser` |
+| Forgot / reset password | `POST /auth/password/forgot` (guard `central` or `tools`), `POST /auth/password/reset` | `forgotPasswordPage.js`, `resetPasswordPage.js` |
+| Session expired: sign in again on the same page, form data kept | `POST /auth/login` | `sessionExpiredDialog.js` |
+| Logout / expiry in another tab leaves this tab too | - (browser `storage` event) | `authGuard.js` |
+| Institute / academic-year dropdowns in the navbar | `POST /auth/switch` | `components/contextSwitcher.js`, `authService.switchContext` |
+| "Logged in as an institution" banner and Return to admin | `POST /auth/impersonate` | `components/impersonationBanner.js`, `authService.loginAsInstitution` / `returnToAdmin` |
+
+Notes: the "other tab" rule works for sessions saved with "Remember me" (localStorage); a session without it belongs to its own tab.
+After signing in again from the expiry dialog the failed request is not repeated: the user presses the button again.
+Not built yet (Swagger has them): `POST /auth/impersonate/handoff`, `GET /auth/profiles`, `/auth/defaults`, `/auth/tenant`, and the "Login as institution" button (it comes with the institution list, batch I1).
+
+## Add a new screen (recipe)
+
+1. Find the endpoints in the Swagger (`/v1/<resource>/etpl`) and the old Laravel Blade for the layout and labels.   `<module>` is one of `configurations`, `templates`, `certificates-notifications`, `developer`, `auth` (see `docs/STRUCTURE.md`); also add the `<module>` folder to the page's `../../assets` links.
+2. `data/<module>/<name>Api.js` → `createResourceApi('/etpl/<resource>')`
+3. `business/<module>/<name>Service.js` → `createCrudService(api, { validate, toPayload })` (same rules as the Blade form)
+4. `pages/<module>/<name>.html`: copy `pages/configurations/service-roles.html` (markup only; the sidebar, navbar and tables are built by the components).
+5. `presentation/pages/<module>/<name>Page.js`: build the table with `createDataTable`, the forms with the page's elements.
+6. Add the Laravel route url → page in `menuUrlMap` (`business/menuService.js`), for example `'/etpl/religion': 'pages/configurations/religion.html'`. Pages not listed show as "Coming soon".
+
+## Service Roles page (`pages/configurations/service-roles.html`)
+
+Same layout as `ServiceManagement/serviceRole.blade.php`: banner + breadcrumb, "Add Role" card, "Role List" table, edit side panel.
+Endpoints: `GET/POST /etpl/service-roles`, `GET/PUT /etpl/service-roles/{id}`.
+
+- **Add Role:** the `+` button adds more rows; the API creates one role per call, so rows are sent one after another and every failed row
+  is reported in the popup.
+- **Role List:** server-side page size, search, sorting (Display Name, Role Label), numbered pagination.
+- **Edit:** side panel; save sends `PUT`.
+- Display Name and Role Label accept letters and spaces only (typing is filtered, like the old `onkeypress`).
+
+Not done yet: the Laravel `checkServiceAccess('service-role', create|view|edit)` permission checks (edit is shown when the row's
+`actions` list contains `edit`, or when the list is missing); delete (commented out in the Blade).
+
+## Simple masters (batches M1 to M3)
+
+| Page | Swagger resource | Fields sent |
+|---|---|---|
+| Religion, Nationality, Blood Group, Caste Category | `religions`, `nationalities`, `blood-groups`, `caste-categories` | `name` |
+| Admission Type | `admission-types` | `type` (shown as "Label"), `displayName` |
+| Division, Department, Designation, Standard, Standard Year | `divisions`, `departments`, `designations`, `standards`, `standard-years` | `name` |
+| Room Type | `room-types` | `roomType` |
+| Room Category | `room-categories` | `category` |
+| Fee Category Label | `fee-category-labels` | `labels` (array): ONE `POST` creates all rows; edit sends `label` |
+| Fee Category | `fee-categories` (+ `GET fee-categories/labels`) | `labelId`, `name`; ONE `POST` `{ categories: [...] }` creates all rows; sorts by `name` only |
+| Fee Type | `fee-types` | `name`; ONE `POST` `{ names: [...] }` |
+| Fee Heading | `fee-headings` (+ `GET fee-headings/categories`) | one category select + one text box of comma separated headings (no `+` rows, as the Blade): ONE `POST` `{ feeCategoryId, names: [...] }`; edit sends `{ name }` with the category read-only |
+| Academic Year | `academic-years` | `name`, `fromDate`, `toDate` (yyyy-MM-dd; the page uses native date inputs) |
+| Roles | `roles` (+ `GET roles/role-labels`) | create: `label`, `displayName`, `visible` (boolean); edit: `label`, `displayName` |
+| Subjects | `subjects` (+ `GET subjects/types`) | `typeId`, `name`; ONE `POST` `{ subjects: [...] }` creates all rows |
+| Staff Subcategory | `staff-sub-categories` (+ `GET staff-sub-categories/staff-categories`) | `staffCategoryId`, `name` |
+
+Options of `masterPage.js`: `capitalize` (PHP ucwords in the list) and `lettersOnlyOnEdit` (Division: the edit panel accepts only letters and spaces, as in the Blade).
+More options (batch R1 and Academic Year): field `kind` `date` / `choice` / `select` (a `<select>` filled from `service.loadOptions(name)`, which
+calls the Swagger option endpoint), `columns` (list columns that differ from the fields), `editFields`, `canEdit(item)` and `noActionText` (Roles: no edit icon and a
+"No Action" badge for default roles). `createMasterService` options: `updateFields`, `toCreatePayload`, `toUpdatePayload`, `createBatch`, `optionLoaders`.
+Single-form pages (Academic Year Mapping: no `#masterRowTemplate`; Course Master: no `#editForm`) use the same `masterPage.js`; more options: field `inputName`, column `node(item)`, `deletable`, `keepRowIds`, `idInputName`, `editValues(item)`. `createMasterService` also takes `batchCounts` (reads `{ inserted, existing }` of a batch POST; existing rows are shown as an "already exists" warning).
+More options: field `editInputName` (edit panel name differs from the add rows) and `addedRowTitle` (title the Blade's JavaScript gives the select of an added row).
+Pages with dates or dropdowns load the Blade's plugins: jQuery 3.7.0 and bootstrap-select 1.14.0-beta2 from the same CDN files as the Blade layout, and `moment`,
+`bootstrap-datetimepicker` and `bootstrap-select.css` copied from the Laravel dashboard into `assets/vendor`. Only `presentation/components/formPlugins.js` talks to jQuery.
+Dates are typed or picked as DD/MM/YYYY and sent as yyyy-MM-dd. The add-row markup follows the Blade's JavaScript (`section_N`, `col-1`, `select-required`, `totalCount`).
+The Blades of Fee Category, Fee Type and Fee Heading have their delete icon commented out, so it is not built (the API has `DELETE /{id}`; `remove()` is still in the data layer). A service may return `message` in the add result when one call created every row (Fee Category Label); the popup then shows that server text.
+
+Religion, Nationality, Blood Group, Caste Category, Admission Type and the pages above share one page script,
+`presentation/components/masterPage.js` (add form with `+` rows, list table, edit side panel), and one service factory,
+`business/createMasterService.js` (required, at most 255 characters). Each page has only its HTML, a short page script, a service and an API file.
+Endpoints: `GET/POST /etpl/<resource>`, `GET/PUT /etpl/<resource>/{id}`. Delete is commented out in the Blades, so it is not built.
+An "already exists" answer (409) is shown as a warning, like the Blade's `exist` signal.
+
+## Modules and Subject Activities (batch R1)
+
+Pages that do not fit the repeater-plus-side-panel shape of `masterPage.js` have their own page scripts but reuse the shared parts:
+`components/repeater.js` (the Blade's "+ / x" rows, also used by `masterPage.js`), `components/selectOptions.js`, `components/formPlugins.js`
+(datetimepicker, bootstrap-select, jQuery UI autocomplete, tooltips), `popup.confirmDelete()` and `createMasterService` (fields can be `optional` and have their own `maxLength`).
+
+| Page | Endpoints (`/v1/<resource>/etpl/...`) | Notes |
+|---|---|---|
+| Modules (`module.html`, `edit-module.html?id=`) | `modules`, `GET modules/options` (parent dropdown) | Add form + list with delete; a separate edit page. The Blade has no reorder feature. `priority` is not on the Blade's form; the edit call sends back the value it loaded. |
+| Subject Activities (`subject-activities.html`) | `subject-activities` (list, `DELETE /{subjectId}` removes all activities of a subject) | Add New, View (edit page) and Delete icons |
+| Add (`add-subject-activity.html`) | `GET subject-activities/subjects` (search, 2+ letters), `POST subject-activities` | The subject is chosen in the page itself (the Blade reloads with `?subject=`) |
+| View / edit (`edit-subject-activity.html?subject=`) | `GET/PUT subject-activities/{subjectId}`, `DELETE subject-activities/activities/{activityId}` | Read-only until Edit; saved activities are renamed (id sent), new ones added |
+| Academic Year Mapping (`academic-year-mapping.html`) | `academic-year-mappings` (list, `GET/PUT /{id}`, `POST`), `GET options/institutes`, `GET academic-years` (dropdowns) | One add form (no `+` rows), edit side panel with the institute read-only, default year badge. `deleted`, `restore` and `DELETE` exist in the Swagger but not in the Blade, so they are not built |
+| Course Master (`course-master.html`) | `course-masters` (list, ONE `POST` `{ rows: [...] }` -> `{ inserted, existing }`, `DELETE /{id}`) | Five free-text inputs per `+` row, delete icon; no edit (commented out in the Blade). The lookup endpoints (`combinations`, `courses`, `streams`, `institution-types`, details) are not used because the Blade has no dropdowns |
+| Template Subcategory (`template-subcategory.html`) | `template-subcategories` (list, get, `POST` `{ rows: [...] }` -> `{ created, duplicates }`, `PUT`, `DELETE`), `GET options/template-categories` | Repeater rows + edit side panel + delete. `deleted` / `restore` / `restore-all` exist but not in the Blade |
+| Sender & Entity Id (`sender-entity.html`) | `sender-entities` (list, get, `POST` `{ rows: [...] }`, `PUT`) | Repeater rows + edit side panel; the Blade has no delete button. `deleted` / `restore` not in the Blade |
+| Document Header (`document-header.html`) | `document-headers` (list, get, `POST` `{ names: [...] }` -> `{ created, duplicates }`, `PUT { name }`) | Repeater rows + edit side panel; no delete in the Blade. `deleted` / `restore` not in the Blade |
+| SMS Templates (`sms-templates.html`, `add-sms-template.html`, `edit-sms-template.html?id=`) | `sms-templates`, `GET options/institutes`, `options/sender-ids`, `options/sms-modules`, `GET template-tokens?module=&instituteId=` | CKEditor from the CDN (as the Blade layout), "Select Variables" dropdown inserts `[#token#]`; the edit page is read-only until Edit; the institute cannot be changed |
+| Email Templates (`email-templates.html`, `add-email-template.html`, `edit-email-template.html?id=`) | `email-templates`, `GET options/sms-modules`, `options/roles`, `template-tokens?module=` | Same approach as SMS (shared `templateListPage.js`, `templateFormBehaviour.js`, `richTextEditor.js`); `actionTrigger` is not in the Blade: sent as `ON_ACTION` on add, kept as saved on update |
+| Content Pages (`content-pages.html`, `add-content-page.html`, `edit-content-page.html?id=`) | `content-pages`, `POST content-pages/{id}/toggle-status`, `GET options/institutes` | Active / Inactive switch asks for confirmation; the Blade's page slug is shown but not sent (not in the Swagger) |
+| Message Credit (`message-credits.html`, `add-message-credit.html?institution=`) | `message-credit-details` (list, `POST` add credits), `GET options/institutes` | List shows institute and credits left only. NOT built (no Swagger fields): institute / date filters, Export To Excel, Assigned / Message Count / Used columns, the View page `institutionMessageCredit` |
+| Certificate Mapping (`institution-certificate-mapping.html`, `add-...`, `edit-institution-certificate-mapping.html?id=`) | `institution-certificate-mappings` (list, get, `POST`, `PUT`, `DELETE`), `GET .../tokens?institutionId=` (entity tokens + manual tokens), `GET options/institutes`, `GET dynamic-templates` (all pages, size 100) and `GET dynamic-templates/{id}` (template content) | Edit page read-only until Edit; choosing a template fills the editor; the two token dropdowns insert `[#entity.column#]` / `[$token]`. `serialNumberFormat` is not on the Blade's form: sent back as loaded. `deleted` / `restore` are in the Swagger but not in the Blade, so they are not built. Certificate sizes are a fixed list (`CERTIFICATE_SIZES` in `certificateMappingService.js`) |
+| Dynamic Templates (`dynamic-templates.html`, `add-dynamic-template.html`, `edit-dynamic-template.html?id=`) | `dynamic-templates` (list, get, `POST`, `PUT`, `DELETE`), `GET options/template-categories`, `GET options/template-subcategories?categoryId=` | Shares `templateListPage.js`, `richTextEditor.js` and `initEditToggle` with the SMS / email pages. The Blade has no tokens dropdown, so `template-tokens` is not used; `deleted` / `restore` / `restore-all` are not in the Blade, so they are not built. Changing the category reloads the subcategories and leaves none selected |
+| Institution Notification (`institution-notification.html`, `add-institution-notification.html`, `view-institution-notification.html?id=`, `deleted-institution-notification.html`) | `institution-notifications` (list, `?deleted=true`, get, `POST` multipart, `DELETE`), `GET modules/institution-modules?institutionIds=`, `GET options/institutes`, `GET options/roles` | Add: Dropzone attachments (CDN, as the Blade layout), access fields shown only for read recipient YES, comment users only when comments are YES. Deleted records list has no actions (no restore in the Swagger). The five record pages (viewed / liked / unliked / commented / unviewed) are not built; the count cards on the view page have no link. The YES / NO choices are a fixed list in `institutionNotificationService.js` |
+| Service Menu Permission (`service-module-permission.html`, `add-service-module-permission.html`, `edit-service-module-permission.html?id=<roleId>`) | `service-module-permissions` (`GET` list, `GET /form`, `GET /{roleId}`, `POST`) | Laravel route `/etpl/service-module-permission`. The list is not paged by the API: search, sort and paging are done in `serviceModulePermissionService.js` and feed `createDataTable`. Add / edit share one accordion grid (`serviceModulePermissionGrid.js`) and one submit helper; every module row is sent in the `POST` with its checked actions (the Blade's `viewOwn` is the API's `view_own`); an action the grid has no box for (`import`) is kept as loaded. Edit shows the role read-only. Delete / deleted / restore are not in the Swagger (the Blade's delete is commented out), so they are not built |
+
+`core/httpClient.js` passes a `FormData` body to Axios untouched, and Axios sends it as multipart (it drops the JSON Content-Type so the browser adds the boundary); only the notification create call uses it. `core/textUtils.js` holds `capitalizeWords` (PHP ucwords) and the other small text helpers; `core/dateUtils.js` has `formatDisplayDateTime` (d/m/Y h:i:s A).
+
+jQuery UI (autocomplete) is loaded from the same CDN files as the Blade layout, only by the add page.
+
+## Still unverified with the Java team
+
+- Refresh response body fields of `POST /auth/refresh`.
+- How to tell a central admin from an institute user, and the exact super-admin role value.
+- The API menu `url` values (only needed when `CONFIG.MENU_SOURCE` is switched back to `'api'`).
+- Sortable field names for `sort=` (`displayName`, `label`) and the values inside a row's `actions`.
+- The central menu from `/menu/central` follows the old service dashboard, not the Laravel sidebar; that is why the sidebar is static for now.
+
+## Tests
+
+No test runner is part of the project. Pure logic and the pages were checked with Node 18 (`node --input-type=module --check` for syntax)
+and throw-away jsdom scripts outside this folder that run the pages against a local fake server (never the real QA server): the 401 -> refresh -> single-retry flow, the multipart notification create, and the list, add and edit / view pages of Certificate Mapping, Dynamic Templates and Institution Notification. Always test login, logout and the pages in a browser before relying on them.
+
+## Documents (`docs/`)
+
+| File | Purpose |
+|---|---|
+| `docs/MODULE_CHECKLIST.md` | Order of work, one batch at a time: each module with its Swagger resource, Blade file and status |
+| `docs/BLADE_API_PROGRESS.md` | One row per Laravel sidebar page: Java API available?, page built in this project?, status and summary percentages |
+| `docs/MIGRATION_TRACKER.xlsx` | Excel tracker: one row per Add / Edit / Delete of each Laravel submodule, with the Laravel route, Java API yes/no, developer, status and dates (dropdowns, filters, summary sheet) |
+| `docs/PENDING_BLADE_PAGES.md` (the source folder also has a `.pdf`; not copied) | The 4 pages that have a Java API but are not built yet, plus the 19 blocked pages  |
+| `docs/COMPLETED_BLADE_PAGES.md` (the source folder also has a `.pdf`; not copied) | The Blade pages already built with their Java endpoints |
+| `docs/AUTH_IMPLEMENTATION.md` | One document for everything implemented for authentication: features, files, storage, open items, how to test |
+| `docs/AUTH_TASKS_STATUS.md` | Auth task sheet (P1-P13, W1-W11): done, to do, and the questions that need an answer |
+| `docs/BROWSER_TEST_SHEET.md` | How to run the site locally and test every auth and page feature, with a pass / fail sheet (W10) |
+| `docs/SECURITY_HEADERS.md` | CSP and security headers to set at the host (W9) |
+| `docs/XSS_REVIEW.md` | Review of how server text reaches the page (W11) |
+| `docs/BATCH_PROMPTS.md` | Ready-to-paste prompts: the shared rules and one `TASK:` block per remaining batch (in the order to run them) |
+| `docs/INTEGRATE_MODULES_PROMPT.md` | The prompt (rules, steps, checks, report format) used to build a batch of screens from the Blade files |
+| `docs/JAVA_FRONTEND_IMPLEMENTATION_PLAN.md` | Original plan for the layered structure (see its status note: axios is back as a vendored ESM module, pages moved to `pages/`) |
+| `docs/AGENT_TASK.md` | The brief of the first task (login, sidebar, token refresh); kept for reference |
+| `docs/STRUCTURE.md` | Module folder layout and the old-to-new path map of the restructure |
+
+Related Laravel documents (read only): `egenius-multitenant-dashboard/docs/API_COMPARISON.md` lists which Laravel routes have a Java endpoint.

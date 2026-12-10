@@ -1,0 +1,16 @@
+/* Required-field message, same look as the Laravel pages (public/assets/css/parsley.css), used by core/formUtils.js */
+.parsley-errors-list {
+  margin: 10px 0 3px;
+  padding: 0;
+  list-style-type: none;
+  font-size: 0.7em;
+  line-height: 1.2;
+  opacity: 0;
+  font-weight: 500;
+  color: #fd5c70;
+  transition: all 0.3s ease-in;
+}
+.parsley-errors-list.filled { opacity: 1; }
+.parsley-type, .parsley-required, .parsley-equalto, .parsley-pattern, .parsley-length { color: #fd5c70; }
+.selectpicker.is-invalid ~ .dropdown-toggle { outline: none !important; }
+.selectpicker.is-invalid ~ .dropdown-toggle:focus { box-shadow: none !important; }

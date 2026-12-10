@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign In</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css?family=Noto+Sans:400,500,600,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/auth/auth.css">
+</head>
+<body>
+    <main class="main-content">
+        <header class="page-header">
+            <div class="container">
+                <div class="header-inner">
+                    <h1>Welcome back!</h1>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="login-wrap">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Sign In</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="loginForm" method="POST" action="#" novalidate>
+                            <div class="field">
+                                <input type="text" class="form-control" name="username" id="username" placeholder="Enter your email address" aria-label="Mobile number or email" autocomplete="off" required>
+                            </div>
+                            <div class="field">
+                                <input type="password" class="form-control" name="password" id="password" placeholder="Enter your password" aria-label="Password" autocomplete="off" required>
+                            </div>
+                            <div class="form-switch">
+                                <input class="switch-input" type="checkbox" name="rememberMe" id="rememberMe">
+                                <label class="switch-label" for="rememberMe">Remember me</label>
+                            </div>
+                            <div class="actions">
+                                <button type="submit" id="submit" class="btn-dark">Sign in</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="loginMessage" class="alert" role="alert" aria-live="polite" hidden></div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="../assets/js/app/presentation/pages/auth/loginPage.js"></script>
+</body>
+</html>

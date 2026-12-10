@@ -1,0 +1,163 @@
+/* Sidebar component. Every class is prefixed with "app-" so it never clashes with Bootstrap / the theme CSS. */
+:root {
+    --sidebar-bg: #0f172a;
+    --sidebar-width: 18rem;
+    --header-height: 4.875rem;
+    --sidebar-text: #fff;
+    --sidebar-muted: rgba(235, 239, 244, 0.5);
+    --sidebar-guide-line: #dde0e5;
+    --badge-color: #50a5f1;
+    --badge-bg: rgba(80, 165, 241, 0.18);
+}
+
+.app-sidebar,
+.app-sidebar *,
+.app-sidebar *::before,
+.app-sidebar *::after { box-sizing: border-box; }
+.app-sidebar ul { margin: 0; padding: 0; list-style: none; }
+.app-sidebar a { text-decoration: none; }
+
+/* ===== Shell ===== */
+.app-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    width: 100%;
+    max-width: var(--sidebar-width);
+    overflow-x: hidden;   /* long API menu names are cut with "..." (see .app-menu-text) instead of showing a horizontal scrollbar */
+    overflow-y: auto;
+    font-family: "Noto Sans", "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    background-color: var(--sidebar-bg);
+}
+
+/* Header: logo + title */
+.app-sidebar-header {
+    display: flex;
+    justify-content: center;
+    height: var(--header-height);
+}
+.app-brand {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0.3125rem 1rem;
+    white-space: nowrap;
+    color: var(--sidebar-text);
+}
+.app-brand-img { max-width: 100%; max-height: 2rem; }
+.app-brand-title { margin-left: 0.5rem; font-size: 1rem; font-weight: 700; color: var(--sidebar-text); }
+
+/* ===== Menu ===== */
+.app-sidebar-body { padding: 0 1rem 1rem; }
+.app-menu { display: flex; flex-direction: column; }
+
+.app-role { margin: 0 0 1rem; text-align: center; }
+.app-role-badge {
+    display: inline-block;
+    padding: 0.35em 0.65em;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    text-transform: capitalize;
+    white-space: nowrap;
+    color: var(--badge-color);
+    background-color: var(--badge-bg);
+    border-radius: 50rem;
+}
+
+.app-menu-item { width: 100%; }
+.app-menu-link {
+    display: flex;
+    align-items: center;
+    padding: 0.625rem 0.25rem;   /* same as the Laravel nav-link: almost no side padding, so long names such as "Organization/Institution" stay on one line */
+    font-size: 0.875rem;
+    font-weight: 400;
+    white-space: nowrap;
+    color: var(--sidebar-text);
+    opacity: 0.9;
+    border-radius: 0.5rem;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+.app-menu-link:hover,
+.app-menu-link:focus-visible { color: var(--sidebar-text); opacity: 1; background-color: rgba(255, 255, 255, 0.08); outline: 0; }
+/* Pages not built yet: same colour as every other item, but not clickable and no hover highlight */
+.app-menu-link.is-disabled { cursor: default; pointer-events: none; }
+
+.app-menu-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 0.5rem;
+}
+.app-menu-icon .mdi,
+.app-menu-icon .material-icons { font-size: 1.125rem; line-height: 1; }
+.app-menu-text { margin-left: 0.5rem; line-height: 21px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line; a name that is still too long ends with "..." (its full text is in the tooltip) */
+
+/* Collapsible groups (native <details>, no JavaScript) */
+.app-menu-group > summary { list-style: none; cursor: pointer; }
+.app-menu-group > summary::-webkit-details-marker { display: none; }
+.app-menu-group > summary::after {
+    content: "\F0140"; /* mdi-chevron-down */
+    margin-left: auto;
+    font-family: "Material Design Icons";
+    font-size: 1.125rem;
+    line-height: 1;
+    color: var(--sidebar-muted);
+    transition: transform 0.2s ease-in-out;
+}
+.app-menu-group[open] > summary::after { color: #ebeff4; transform: rotate(180deg); }
+
+/* Submenu: left guide line + indentation */
+.app-submenu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 0.5rem 0 0;
+    border-left: 1px solid var(--sidebar-guide-line);
+}
+.app-submenu .app-menu-link { margin-left: 0.8rem; padding: 0.5rem 0.5rem; }
+
+.app-menu-status { padding: 0.625rem 1rem; font-size: 0.875rem; color: var(--sidebar-muted); }
+.app-menu-status[hidden] { display: none; }
+
+/* ===== Loading skeleton (shown until the API answers) ===== */
+.app-menu-skeleton { display: none; }
+.is-loading .app-menu-skeleton { display: block; }
+
+.app-skeleton-row,
+.is-loading .app-role-badge {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 25%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.06) 75%);
+    background-size: 200% 100%;
+    animation: app-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.app-skeleton-row { display: block; height: 1.25rem; margin: 1.1rem 1rem; border-radius: 0.5rem; }
+.app-skeleton-row:nth-child(3n + 2) { width: 80%; }
+.app-skeleton-row:nth-child(3n) { width: 65%; }
+.is-loading .app-role-badge { min-width: 6rem; color: transparent; }
+
+@keyframes app-skeleton-shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+/* ===== Responsive: below 1200px the sidebar becomes a normal full-width block above the page ===== */
+@media (max-width: 1199.98px) {
+    .app-sidebar { position: static; max-width: none; }
+    .app-sidebar-header { justify-content: flex-start; }
+}
+@media (max-width: 575.98px) {
+    .app-brand-title { font-size: 0.9375rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .app-menu-link,
+    .app-menu-group > summary::after { transition: none; }
+    .app-skeleton-row,
+    .is-loading .app-role-badge { animation: none; }
+}

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Multitenant Egenius v2.0</title>
+    <link rel="icon" type="image/png" href="../../assets/img/egenius_logo.png">
+
+    <!-- Fonts and icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700|Noto+Sans:300,400,500,600,700,800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.3.67/css/materialdesignicons.min.css" integrity="sha512-nRzny9w0V2Y1/APe+iEhKAwGAc+K8QYCw4vJek3zXhdn92HtKt226zHs9id8eUq+uYJKaH2gPyuLcaG/dE5c7A==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Theme (same files as the Laravel dashboard) -->
+    <link rel="stylesheet" href="../../assets/vendor/css/corporate-ui-dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/app-theme.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/sweetalert2.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/datatables.css">
+
+    <!-- This project -->
+    <link rel="stylesheet" href="../../assets/css/sidebar.css">
+    <link rel="stylesheet" href="../../assets/css/layout.css">
+    <link rel="stylesheet" href="../../assets/css/parsley.css">
+
+    <!-- Plugins used by the Blade pages: bootstrap-select and bootstrap-datetimepicker -->
+    <link rel="stylesheet" href="../../assets/vendor/css/bootstrap-select.css">
+</head>
+<body class="bg-gray-100">
+    <aside id="sidebar" class="app-sidebar is-loading"></aside>
+
+    <main class="app-main position-relative max-height-vh-100 h-100">
+        <nav id="pageNavbar" data-page-title="Fee Category"></nav>
+        <div class="top-0 bg-cover z-index-n1 min-height-120 max-height-200 h-25 position-absolute w-100 start-0 end-0 page-banner"></div>
+
+        <div class="px-5 py-4 container-fluid">
+            <!-- Add -->
+            <div class="row">
+                <div class="mx-auto col-lg-11 col-12">
+                    <div class="mt-4 card blur card-body">
+                        <h6 class="mb-2">Add Fee Category</h6>
+                        <form id="masterForm" novalidate>
+                            <div class="row">
+                                <div id="repeater">
+                                    <input type="hidden" name="totalCount" id="totalCount" value="1">
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end">
+                                <button type="submit" class="m-0 btn btn-outline-success" id="saveButton" name="submit">Submit</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List -->
+            <div class="mt-4 row">
+                <div class="mx-auto col-lg-11 col-12">
+                    <div class="card">
+                        <div class="card-header pb-0">
+                            <div class="row">
+                                <div class="col-12">
+                                    <h6 class="mb-0">Fee Category List</h6>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="masterTable"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit -->
+            <div class="offcanvas offcanvas-end" tabindex="-1" id="editOffcanvas" aria-labelledby="editOffcanvasLabel">
+                <div class="offcanvas-header">
+                    <h5 class="offcanvas-title" id="editOffcanvasLabel">Edit Fee Category</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                </div>
+                <div class="offcanvas-body">
+                    <form id="editForm" novalidate>
+                        <div class="row">
+                            <div class="col-12">
+                                <div id="getFeeCategoryData">
+                                    <input type="hidden" name="fee_category_id" id="fee_category_id">
+                                    <div class="row">
+                                        <div class="col-12 col-lg-12 p-2">
+                                            <select class="form-control selectpicker select-required" name="category_label" id="category_label" data-size="5" data-style="select-with-transition" required="required" title="Fee Category Label" data-container="body" data-header="Fee Category Label" data-parsley-errors-container=".feeCategoryLabelError">
+                                            </select>
+                                            <div class="feeCategoryLabelError"></div>
+                                        </div>
+
+                                        <div class="form-floating col-12 col-lg-12 p-2">
+                                            <input type="text" class="form-control" id="feeCategory" name="feeCategory" placeholder="" autocomplete="off" required>
+                                            <label for="feeCategory">Fee Category<span class="text-danger">*</span></label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 col-12 p-2">
+                                <button type="submit" class="m-0 btn btn-outline-success w-100" id="updateButton" name="submit">Update</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- One row of the "Add Fee Category" form (cloned by masterPage.js) -->
+    <template id="masterRowTemplate">
+        <div class="row">
+            <div class="col-12 col-lg-6 p-2">
+                <select class="form-control selectpicker" name="category_label[]" id="category_label" data-size="5" data-style="select-with-transition" data-live-search="true" required="required" title="Fee Category Label" data-container="body" data-header="Fee Category Label<span class='text-danger'>*</span>" data-parsley-errors-container=".feeCategoryLabelError">
+                </select>
+                <div class="feeCategoryLabelError"></div>
+            </div>
+
+            <div class="form-floating col-12 col-lg-5 p-2">
+                <input type="text" class="form-control" id="feeCategory" name="feeCategory[]" placeholder="" autocomplete="off" required>
+                <label for="feeCategory">Fee Category<span class="text-danger">*</span></label>
+            </div>
+
+            <div class="col-12 col-lg-1">
+                <button type="button" class="btn btn-outline-success btn-xs m-0 mt-3 mb-sm-3" data-action="add-row"><i class="fa-solid fa-circle-plus"></i></button>
+                <button type="button" class="btn btn-outline-danger btn-xs m-0 mt-3 mb-sm-3 remove_button" data-action="remove-row"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+        </div>
+    </template>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="../../assets/vendor/js/popper.min.js"></script>
+    <script src="../../assets/vendor/js/bootstrap.min.js"></script>
+    <script src="../../assets/vendor/js/sweetalert2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.14.0-beta2/js/bootstrap-select.min.js"></script>
+
+    <script type="module" src="../../assets/js/app/presentation/guards/authGuard.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/sidebar.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/navbar.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/userMenu.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/pages/configurations/feeCategoryPage.js"></script>
+</body>
+</html>

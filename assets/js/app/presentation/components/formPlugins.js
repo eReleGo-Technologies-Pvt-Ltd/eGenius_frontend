@@ -1,0 +1,37 @@
+// The Blade pages use three jQuery plugins: bootstrap-datetimepicker (dates, DD/MM/YYYY), bootstrap-select (dropdowns) and jQuery UI autocomplete.
+// Their files are loaded by the page (assets/vendor and the same CDN files as the Blade layout). This is the ONLY place that talks to jQuery.
+// When a plugin is not loaded the plain <input> / <select> still work.
+const DATE_PICKER_OPTIONS = { format: 'DD/MM/YYYY', widgetPositioning: { horizontal: 'auto', vertical: 'bottom' } };   // same options as the Blade
+
+const jquery = () => window.jQuery || null;
+
+export function enhanceDatePickers(container) {
+  const $ = jquery();
+  if ($ && $.fn.datetimepicker) $(container).find('.datepicker').datetimepicker(DATE_PICKER_OPTIONS);
+}
+
+// Subject search box of the Blade (jQuery UI autocomplete, 2 characters before it searches).
+//   enhanceAutocomplete(input, { search: async (term) => [{ label, value, id }], onSelect: (item) => {} })
+const AUTOCOMPLETE_MIN_LENGTH = 2;
+
+export function enhanceAutocomplete(input, { search, onSelect }) {
+  const $ = jquery();
+  if (!$ || !$.fn.autocomplete) return;
+  $(input).autocomplete({
+    source: (request, respond) => search(request.term).then(respond, () => respond([])),
+    autoFocus: true,
+    minLength: AUTOCOMPLETE_MIN_LENGTH,
+    select: (event, ui) => onSelect(ui.item),
+  });
+}
+
+// Bootstrap 5 tooltip of an icon link (the Blade calls $('[data-bs-toggle="tooltip"]').tooltip()).
+export function enableTooltip(element) {
+  if (window.bootstrap && window.bootstrap.Tooltip) window.bootstrap.Tooltip.getOrCreateInstance(element);
+}
+
+// Turns the .selectpicker selects of a container into bootstrap-select dropdowns (new rows) or redraws them (options or value changed).
+export function enhanceSelectPickers(container) {
+  const $ = jquery();
+  if ($ && $.fn.selectpicker) $(container).find('.selectpicker').selectpicker().selectpicker('refresh');
+}

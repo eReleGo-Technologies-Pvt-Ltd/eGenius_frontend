@@ -1,0 +1,221 @@
+import { createElement, h } from './dom.js';
+
+// Reusable list table with the same look as the DataTables plugin used by the Laravel pages
+// (page size, search box, sortable headers, "Showing x to y of z entries", numbered pagination),
+// but the paging, search and sorting are done by the Java API (page / size / search / sort).
+//
+//   const table = createDataTable({
+//     mount: document.getElementById('roleTable'),
+//     columns: [{ label: 'S.N.' }, { label: 'Display Name', sortKey: 'displayName' }, { label: 'Action', className: 'text-center' }],
+//     load: (query) => service.list(query),            // query = { page, size, search?, sort? }; resolves { content, totalElements, totalPages }
+//     renderRow: (item, serialNumber) => <tr>,
+//     searchPlaceholder: 'Role',
+//   });
+//   table.reload();
+//
+// Responsive (default): like the DataTables "responsive" plugin, columns that do not fit are hidden from the right
+// (the first two stay) and every row gets a "+" button in its first cell that opens a detail row with the hidden values.
+// There is no horizontal scrollbar. The first column is expected to be the serial number.
+
+const PAGE_SIZES = [10, 25, 50, 100];     // the API allows at most 100 rows per page
+const SEARCH_DELAY_MS = 300;
+const PAGES_AROUND_CURRENT = 1;
+const MIN_VISIBLE_COLUMNS = 2;
+const HIDDEN_CLASS = 'dtr-hidden';
+const HEADER_CLASS = 'text-xs text-secondary font-weight-bolder opacity-8';
+
+export function createDataTable({ mount, columns, load, renderRow, searchPlaceholder = 'Search', emptyText = 'No data available in table', onError = () => {}, responsive = true }) {
+  const state = { page: 0, size: PAGE_SIZES[0], search: '', sort: null, totalElements: 0, totalPages: 0, requestId: 0 };
+
+  // ----- header, body, controls -----
+  const sizeSelect = h('select', 'custom-select custom-select-sm form-control form-control-sm', { 'aria-label': 'Entries per page' },
+    PAGE_SIZES.map((size) => createElement('option', '', String(size))));
+  const searchInput = h('input', 'form-control form-control-sm', { type: 'search', placeholder: searchPlaceholder, 'aria-label': 'Search' });
+  const tableBody = createElement('tbody');
+  const info = h('div', 'dataTables_info', { role: 'status', 'aria-live': 'polite' });
+  const pagination = createElement('ul', 'pagination');
+
+  const headerCells = columns.map((column) => {
+    const cell = h('th', `${HEADER_CLASS} ${column.className || ''} ${column.sortKey ? 'sorting' : 'sorting_disabled'}`, {}, column.label);
+    if (column.sortKey) {
+      cell.tabIndex = 0;
+      cell.addEventListener('click', () => toggleSort(column.sortKey));
+      cell.addEventListener('keydown', (event) => { if (event.key === 'Enter') toggleSort(column.sortKey); });
+    }
+    return cell;
+  });
+  const tableElement = h('table', 'table nowrap w-100 table-striped mt-4');
+  const headerRow = h('tr', '', {}, headerCells);
+
+  const gridColumn = (size, ...children) => h('div', `col-sm-12 col-md-${size}`, {}, children);
+  mount.className = 'dataTables_wrapper dt-bootstrap4 no-footer';
+  mount.append(
+    h('div', 'row', {},
+      gridColumn(6, h('div', 'dataTables_length', {}, h('label', '', {}, 'Show ', sizeSelect, ' entries'))),
+      gridColumn(6, h('div', 'dataTables_filter', {}, h('label', '', {}, 'Search:', searchInput)))),
+    h('div', 'row', {},
+      gridColumn(12, h('div', responsive ? 'dtr-wrap' : 'table-responsive', {}, tableElement))),
+    h('div', 'row', {},
+      gridColumn(5, info),
+      gridColumn(7, h('div', 'dataTables_paginate paging_simple_numbers', {}, pagination))),
+  );
+
+  tableElement.append(h('thead', 'bg-white thead-light', {}, headerRow), tableBody);
+
+  // ----- responsive columns -----
+  const wrapper = tableElement.parentElement;
+  const openRows = new Set();
+  let hiddenColumns = [];                           // indexes, hidden from the right
+
+  const dataRows = () => [...tableBody.querySelectorAll(':scope > tr:not(.dtr-child)')].filter((row) => !row.querySelector('.dataTables_empty'));
+
+  function setColumnHidden(index, hidden) {
+    const cells = [headerCells[index], ...dataRows().map((row) => row.cells[index])];
+    cells.forEach((cell) => { if (cell) cell.classList.toggle(HIDDEN_CLASS, hidden); });
+  }
+
+  function buildChildRow(row) {
+    const list = createElement('ul', 'dtr-details');
+    hiddenColumns.forEach((index) => {
+      const cell = row.cells[index];
+      if (!cell) return;
+      const data = h('span', 'dtr-data');
+      data.append(...[...cell.childNodes].map((node) => node.cloneNode(true)));
+      list.append(h('li', '', {}, h('span', 'dtr-title', {}, columns[index].label), data));
+    });
+    const visibleCount = columns.length - hiddenColumns.length;
+    return h('tr', 'dtr-child', {}, h('td', '', { colspan: visibleCount }, list));
+  }
+
+  function syncChildRow(row) {
+    const next = row.nextElementSibling;
+    if (next && next.classList.contains('dtr-child')) next.remove();
+    const open = openRows.has(row) && hiddenColumns.length > 0;
+    row.classList.toggle('dtr-expanded', open);
+    const icon = row.querySelector('.dtr-control i');
+    if (icon) icon.className = `mdi ${open ? 'mdi-minus-circle' : 'mdi-plus-circle'}`;
+    if (open) row.after(buildChildRow(row));
+  }
+
+  function fitColumns() {
+    if (!responsive || !tableBody.isConnected) return;
+    const rows = dataRows();
+    columns.forEach((_, index) => setColumnHidden(index, false));
+    hiddenColumns = [];
+    for (let index = columns.length - 1; index >= MIN_VISIBLE_COLUMNS && wrapper.scrollWidth > wrapper.clientWidth; index -= 1) {
+      setColumnHidden(index, true);
+      hiddenColumns.unshift(index);
+    }
+    tableElement.classList.toggle('dtr-has-hidden', hiddenColumns.length > 0);
+    rows.forEach(syncChildRow);
+  }
+
+  function addControl(row) {
+    const firstCell = row.cells[0];
+    if (!firstCell) return;
+    const control = h('button', 'dtr-control', { type: 'button', 'aria-label': 'Show details' }, createElement('i', 'mdi mdi-plus-circle'));
+    control.addEventListener('click', () => {
+      if (openRows.has(row)) openRows.delete(row); else openRows.add(row);
+      syncChildRow(row);
+    });
+    firstCell.prepend(control);
+  }
+
+  if (responsive) {
+    let resizeTimer = null;
+    window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fitColumns, 100); });
+  }
+
+  // ----- rendering -----
+  function showMessage(text) {
+    const cell = h('td', 'dataTables_empty text-center', { colspan: columns.length }, text);
+    tableBody.replaceChildren(h('tr', '', {}, cell));
+  }
+
+  function renderSortArrows() {
+    headerCells.forEach((cell, index) => {
+      const { sortKey } = columns[index];
+      if (!sortKey) return;
+      const direction = state.sort && state.sort.key === sortKey ? state.sort.direction : null;
+      cell.className = `${HEADER_CLASS} ${columns[index].className || ''} ${direction ? `sorting_${direction}` : 'sorting'}`;
+      cell.setAttribute('aria-sort', direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none');
+    });
+  }
+
+  function renderInfo(rowCount) {
+    const first = rowCount ? state.page * state.size + 1 : 0;
+    info.textContent = `Showing ${first} to ${first ? first + rowCount - 1 : 0} of ${state.totalElements} entries`;
+  }
+
+  function pageButton(label, targetPage, { disabled = false, active = false, className = '' } = {}) {
+    const link = h('a', 'page-link', { href: '#', 'aria-label': className ? label : `Page ${label}` }, label);
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (disabled || active) return;
+      state.page = targetPage;
+      reload();
+    });
+    return h('li', `paginate_button page-item ${className} ${active ? 'active' : ''} ${disabled ? 'disabled' : ''}`, {}, link);
+  }
+
+  function renderPagination() {
+    const last = state.totalPages - 1;
+    const items = [pageButton('Previous', state.page - 1, { disabled: state.page <= 0, className: 'previous' })];
+    let previousShown = -1;
+    for (let page = 0; page <= last; page += 1) {
+      const isEdge = page === 0 || page === last;
+      if (!isEdge && Math.abs(page - state.page) > PAGES_AROUND_CURRENT) continue;
+      if (page - previousShown > 1) items.push(h('li', 'paginate_button page-item disabled', {}, createElement('span', 'page-link', '…')));
+      items.push(pageButton(String(page + 1), page, { active: page === state.page }));
+      previousShown = page;
+    }
+    items.push(pageButton('Next', state.page + 1, { disabled: state.page >= last, className: 'next' }));
+    pagination.replaceChildren(...items);
+  }
+
+  // ----- data -----
+  async function reload() {
+    const requestId = ++state.requestId;           // ignore answers that arrive after a newer request
+    showMessage('Loading…');
+    const query = { page: state.page, size: state.size };
+    if (state.search) query.search = state.search;
+    if (state.sort) query.sort = `${state.sort.key},${state.sort.direction}`;
+    try {
+      const data = (await load(query)) || {};
+      if (requestId !== state.requestId) return;
+      const rows = data.content || [];
+      state.totalElements = data.totalElements || 0;
+      state.totalPages = data.totalPages || 0;
+      if (!rows.length) showMessage(emptyText);
+      else {
+        openRows.clear();
+        tableBody.replaceChildren(...rows.map((row, index) => renderRow(row, state.page * state.size + index + 1)));
+        if (responsive) { dataRows().forEach(addControl); fitColumns(); }
+      }
+      renderInfo(rows.length);
+      renderPagination();
+      renderSortArrows();
+    } catch (error) {
+      if (requestId !== state.requestId) return;
+      showMessage('Could not load the data.');
+      onError(error);
+    }
+  }
+
+  function toggleSort(sortKey) {
+    const ascending = !(state.sort && state.sort.key === sortKey && state.sort.direction === 'asc');
+    state.sort = { key: sortKey, direction: ascending ? 'asc' : 'desc' };
+    state.page = 0;
+    reload();
+  }
+
+  sizeSelect.addEventListener('change', () => { state.size = Number(sizeSelect.value); state.page = 0; reload(); });
+
+  let searchTimer = null;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { state.search = searchInput.value.trim(); state.page = 0; reload(); }, SEARCH_DELAY_MS);
+  });
+
+  return { reload, goToFirstPage: () => { state.page = 0; return reload(); } };
+}
