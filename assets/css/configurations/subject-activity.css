@@ -1,0 +1,2 @@
+/* The Blade disables the delete button of the only activity with an inline style; same look here. */
+.delete_button:disabled { cursor: not-allowed; pointer-events: none; }

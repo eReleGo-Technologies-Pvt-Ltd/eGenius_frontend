@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.3.67/css/materialdesignicons.min.css" integrity="sha512-nRzny9w0V2Y1/APe+iEhKAwGAc+K8QYCw4vJek3zXhdn92HtKt226zHs9id8eUq+uYJKaH2gPyuLcaG/dE5c7A==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../assets/css/sidebar.css">
+    <link rel="stylesheet" href="../assets/css/layout.css">
+    <link rel="stylesheet" href="../assets/css/parsley.css">
+</head>
+<body>
+    <aside id="sidebar" class="app-sidebar is-loading"></aside>
+
+    <main class="app-main">
+        <header class="topbar">
+            <span><strong data-bind="user-name"></strong> <small data-bind="user-role"></small></span>
+            <button type="button" class="btn-dark" data-action="logout">Logout</button>
+        </header>
+        <div id="pageMessage" class="alert" role="alert" hidden></div>
+    </main>
+
+    <script type="module" src="../assets/js/app/presentation/guards/authGuard.js"></script>
+    <script type="module" src="../assets/js/app/presentation/components/sidebar.js"></script>
+    <script type="module" src="../assets/js/app/presentation/components/userMenu.js"></script>
+</body>
+</html>

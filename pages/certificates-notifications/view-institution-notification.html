@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Multitenant Egenius v2.0</title>
+    <link rel="icon" type="image/png" href="../../assets/img/egenius_logo.png">
+
+    <!-- Fonts and icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700|Noto+Sans:300,400,500,600,700,800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.3.67/css/materialdesignicons.min.css" integrity="sha512-nRzny9w0V2Y1/APe+iEhKAwGAc+K8QYCw4vJek3zXhdn92HtKt226zHs9id8eUq+uYJKaH2gPyuLcaG/dE5c7A==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Theme (same files as the Laravel dashboard) -->
+    <link rel="stylesheet" href="../../assets/vendor/css/corporate-ui-dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/app-theme.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/sweetalert2.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/datatables.css">
+
+    <!-- This project -->
+    <link rel="stylesheet" href="../../assets/css/sidebar.css">
+    <link rel="stylesheet" href="../../assets/css/layout.css">
+    <link rel="stylesheet" href="../../assets/css/parsley.css">
+
+    <!-- Plugins used by the Blade pages: bootstrap-select and bootstrap-datetimepicker -->
+    <link rel="stylesheet" href="../../assets/vendor/css/bootstrap-select.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/bootstrap-datetimepicker.min.css">
+    <link rel="stylesheet" href="../../assets/css/certificates-notifications/notification.css">
+</head>
+<body class="bg-gray-100">
+    <aside id="sidebar" class="app-sidebar is-loading"></aside>
+
+    <main class="app-main position-relative max-height-vh-100 h-100">
+        <nav id="pageNavbar" data-page-title="View Notification"></nav>
+        <div class="top-0 bg-cover z-index-n1 min-height-120 max-height-200 h-25 position-absolute w-100 start-0 end-0 page-banner"></div>
+
+        <div class="px-5 py-4 container-fluid">
+            <div class="row">
+                <div class="mx-auto col-lg-12 col-12">
+                    <div class="mt-4 card blur card-body">
+                        <h6 class="mb-2">View Notification</h6>
+                        <form id="institutionNotificationForm">
+                            <div class="row">
+                                <div class="form-floating col-12 col-lg-12 p-2">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="row p-2">
+                                                <div class="form-floating col-12 col-lg-12 p-2">
+                                                    <input type="text" class="form-control" id="notification_title" name="notification_title" value="" disabled>
+                                                    <label for="notification_title">Title</label>
+                                                </div>
+                                            </div>
+                                            <div class="row p-2">
+                                                <div class="form-floating col-12 col-lg-12 p-2">
+                                                    <input type="text" class="form-control" id="institution_names" name="institution_names" value="" disabled>
+                                                    <label for="institution_names">Institution Names</label>
+                                                </div>
+                                                <div class="form-floating col-12 col-lg-6 p-2">
+                                                    <input type="text" class="form-control" id="module_names" name="module_names" value="" disabled>
+                                                    <label for="module_names">Module Names</label>
+                                                </div>
+                                                <div class="form-floating col-12 col-lg-6 p-2">
+                                                    <input type="text" class="form-control" id="roles" name="roles" value="" disabled>
+                                                    <label for="roles">user Type</label>
+                                                </div>
+                                            </div>
+                                            <div class="row p-2">
+                                                <div class="form-floating col-3 col-lg-3 p-2">
+                                                    <input type="text" class="form-control" id="access_for_read_recipient" name="access_for_read_recipient" value="" disabled>
+                                                    <label for="access_for_read_recipient">Access for Read Recipient</label>
+                                                </div>
+                                                <div class="form-floating col-3 col-lg-2 p-2">
+                                                    <input type="text" class="form-control" id="access_for_like" name="access_for_like" value="" disabled>
+                                                    <label for="access_for_like">Access for Like</label>
+                                                </div>
+                                                <div class="form-floating col-3 col-lg-2 p-2">
+                                                    <input type="text" class="form-control" id="access_for_unlike" name="access_for_unlike" value="" disabled>
+                                                    <label for="access_for_unlike">Access for Unlike</label>
+                                                </div>
+                                                <div class="form-floating col-3 col-lg-2 p-2">
+                                                    <input type="text" class="form-control" id="access_for_comments" name="access_for_comments" value="" disabled>
+                                                    <label for="access_for_comments">Access for Comments</label>
+                                                </div>
+                                                <div class="form-floating col-3 col-lg-3 p-2">
+                                                    <input type="text" class="form-control" id="commentUsers" name="commentUsers" value="" disabled>
+                                                    <label for="commentUsers">User Type for Comments</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-12 p-2">
+                                                <textarea class="form-control" name="notification_description" id="notification_description" data-parsley-required data-parsley-errors-container=".notificationDescriptionError" disabled></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 p-2" id="attachmentsSection" hidden>
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="mb-3">Attachments</h6>
+                                            <div class="row" id="attachmentsRow">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-wrap justify-content-between p-2" id="countsSection" hidden>
+                                    <div class="col-lg-2 col-sm-6">
+                                        <div class="mb-4 card blur rounded-2">
+                                            <a class="text-secondary">
+                                                <div class="p-4 card-body">
+                                                    <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                        <i class="mdi mdi-eye card-icon"></i>
+                                                    </div>
+                                                    <p class="mb-1 text-sm font-weight-semibold">View Count</p>
+                                                    <h3 class="mb-0 font-weight-bold">
+                                                        <span data-count="viewCount">0</span>
+                                                        <span class="text-base font-weight-semibold text-success"></span>
+                                                    </h3>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-2 col-sm-6">
+                                        <div class="mb-4 card blur rounded-2">
+                                            <a class="text-secondary">
+                                                <div class="p-4 card-body">
+                                                    <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                        <i class="mdi mdi-thumb-up card-icon"></i>
+                                                    </div>
+                                                    <p class="mb-1 text-sm font-weight-semibold">Like Count</p>
+                                                    <h3 class="mb-0 font-weight-bold">
+                                                        <span data-count="likeCount">0</span>
+                                                        <span class="text-base font-weight-semibold text-success"></span>
+                                                    </h3>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-2 col-sm-6">
+                                        <div class="mb-4 card blur rounded-2">
+                                            <a class="text-secondary">
+                                                <div class="p-4 card-body">
+                                                    <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                        <i class="mdi mdi-thumb-down card-icon"></i>
+                                                    </div>
+                                                    <p class="mb-1 text-sm font-weight-semibold">Unlike Count</p>
+                                                    <h3 class="mb-0 font-weight-bold">
+                                                        <span data-count="unlikeCount">0</span>
+                                                        <span class="text-base font-weight-semibold text-success"></span>
+                                                    </h3>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-2 col-sm-6">
+                                        <div class="mb-4 card blur rounded-2">
+                                            <a class="text-secondary">
+                                                <div class="p-4 card-body">
+                                                    <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                        <i class="mdi mdi-comment card-icon"></i>
+                                                    </div>
+                                                    <p class="mb-1 text-sm font-weight-semibold">Comments Count</p>
+                                                    <h3 class="mb-0 font-weight-bold">
+                                                        <span data-count="commentsCount">0</span>
+                                                        <span class="text-base font-weight-semibold text-success"></span>
+                                                    </h3>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-2 col-sm-6">
+                                        <div class="mb-4 card blur rounded-2">
+                                            <a class="text-secondary">
+                                                <div class="p-4 card-body">
+                                                    <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                        <i class="mdi mdi-eye-off card-icon"></i>
+                                                    </div>
+                                                    <p class="mb-1 text-sm font-weight-semibold">Unviewed Count</p>
+                                                    <h3 class="mb-0 font-weight-bold">
+                                                        <span data-count="unviewedCount">0</span>
+                                                        <span class="text-base font-weight-semibold text-success"></span>
+                                                    </h3>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 d-flex justify-content-end">
+                                <a href="institution-notification.html" type="button" name="button" class="m-0 btn btn-outline-warning">Close</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="../../assets/vendor/js/popper.min.js"></script>
+    <script src="../../assets/vendor/js/bootstrap.min.js"></script>
+    <script src="../../assets/vendor/js/sweetalert2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.14.0-beta2/js/bootstrap-select.min.js"></script>
+    <script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
+
+    <script type="module" src="../../assets/js/app/presentation/guards/authGuard.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/sidebar.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/navbar.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/userMenu.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/pages/certificates-notifications/viewInstitutionNotificationPage.js"></script>
+</body>
+</html>

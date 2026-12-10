@@ -1,0 +1,67 @@
+/* App shell shared by every dashboard page: content area next to the fixed sidebar. */
+.app-main { min-height: 100vh; }
+@media (min-width: 1200px) {
+    .app-main { margin-left: var(--sidebar-width, 18rem); }
+}
+
+/* Coloured banner behind the page header (same image the Laravel pages use) */
+.page-banner {
+    background-image: url("../img/header-blue.jpg");
+    background-position: bottom;
+}
+
+/* Session-expired dialog (presentation/components/sessionExpiredDialog.js) */
+.session-expired-dialog {
+    width: min(26rem, calc(100vw - 2rem));
+    padding: 1.5rem;
+    border: 0;
+    border-radius: 0.75rem;
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.3);
+}
+.session-expired-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+
+/* Institute / academic-year dropdowns in the navbar (components/contextSwitcher.js) */
+.context-select { min-width: 9rem; max-width: 14rem; }
+
+/* "Logged in as an institution" bar (components/impersonationBanner.js) */
+.impersonation-banner {
+    padding: 0.5rem 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: #fff;
+    background: #e91e63;
+}
+
+/* Name / username line of the avatar menu: information only, not clickable (replaces an inline style, so a strict CSP works) */
+.user-info-item { cursor: not-allowed; pointer-events: none; }
+
+/* Date picker (bootstrap-datetimepicker): the calendar opens inside a card, and every `.blur` card is its own stacking context.
+   Without this the next card (the list) is painted over the open calendar. Only a card that currently holds an open calendar is raised. */
+.card:has(.bootstrap-datetimepicker-widget) { z-index: 3; }
+
+/* ---- Responsive list tables (shared dataTable.js): hidden columns open under a "+" button, no horizontal scrollbar ---- */
+.dtr-wrap { overflow-x: hidden; width: 100%; }
+.dtr-wrap .dtr-hidden { display: none; }
+.dtr-wrap .dtr-control { display: none; padding: 0; margin-right: 0.5rem; border: 0; background: transparent; line-height: 1; vertical-align: middle; }
+.dtr-wrap .dtr-has-hidden .dtr-control { display: inline-block; }
+.dtr-wrap .dtr-control i { font-size: 1.3rem; color: #344767; }
+.dtr-wrap .dtr-child > td { white-space: normal; background: #fff; padding: 0.5rem 1.5rem; }
+.dtr-wrap .dtr-details { list-style: none; margin: 0; padding: 0; }
+.dtr-wrap .dtr-details li { display: flex; gap: 1rem; padding: 0.35rem 0; border-bottom: 1px solid #e9ecef; }
+.dtr-wrap .dtr-details li:last-child { border-bottom: 0; }
+.dtr-wrap .dtr-title { min-width: 9rem; font-weight: 600; }
+.dtr-wrap .dtr-data { white-space: normal; overflow-wrap: anywhere; }
+
+/* List placeholder: the table is built by script, so until it exists its mount is empty. Show shimmering rows instead of a blank card. */
+[id$="Table"]:empty {
+  min-height: 14rem;
+  border-radius: 0.5rem;
+  background:
+    linear-gradient(90deg, #eef0f4 25%, #f8f9fb 50%, #eef0f4 75%) 0 0 / 200% 1.4rem repeat-y;
+  background-size: 200% 1.4rem;
+  animation: app-list-shimmer 1.4s ease-in-out infinite;
+  -webkit-mask: repeating-linear-gradient(to bottom, #000 0 1.4rem, transparent 1.4rem 2.4rem);
+  mask: repeating-linear-gradient(to bottom, #000 0 1.4rem, transparent 1.4rem 2.4rem);
+}
+@keyframes app-list-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { [id$="Table"]:empty { animation: none; } }

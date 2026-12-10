@@ -1,0 +1,112 @@
+// The ONLY place for backend API paths (relative to CONFIG.API_BASE_URL + CONFIG.API_VERSION).
+// Java path shape: /<resource>/etpl/... (for example /religions/etpl, /religions/etpl/{id}); read from the Swagger on 2026-12-08.
+// To add an endpoint: add it here, then use it in a data/*Api.js file.
+// Group = one resource, named after its data file (religionApi -> RELIGION). BASE = the resource's base path;
+// other keys are UPPER_SNAKE: strings when static, arrow functions taking the params when dynamic.
+export const ENDPOINTS = Object.freeze({
+  // Auth
+  AUTH: Object.freeze({
+    FORGOT_PASSWORD: '/auth/password/forgot',
+    IMPERSONATE: '/auth/impersonate',
+    LOGIN: '/auth/login',
+    LOGOUT: '/auth/logout',
+    REFRESH: '/auth/refresh',
+    RESET_PASSWORD: '/auth/password/reset',
+    SWITCH: '/auth/switch',
+    WHOAMI: '/auth/whoami',
+  }),
+
+  // Master data
+  ACADEMIC_YEAR: Object.freeze({ BASE: '/academic-years/etpl' }),
+  ACADEMIC_YEAR_MAPPING: Object.freeze({ BASE: '/academic-year-mappings/etpl' }),
+  ADMISSION_TYPE: Object.freeze({ BASE: '/admission-types/etpl' }),
+  BLOOD_GROUP: Object.freeze({ BASE: '/blood-groups/etpl' }),
+  CASTE_CATEGORY: Object.freeze({ BASE: '/caste-categories/etpl' }),
+  COURSE_MASTER: Object.freeze({ BASE: '/course-masters/etpl' }),
+  DEPARTMENT: Object.freeze({ BASE: '/departments/etpl' }),
+  DESIGNATION: Object.freeze({ BASE: '/designations/etpl' }),
+  DIVISION: Object.freeze({ BASE: '/divisions/etpl' }),
+  DOCUMENT_HEADER: Object.freeze({ BASE: '/document-headers/etpl' }),
+  FEE_CATEGORY: Object.freeze({
+    BASE: '/fee-categories/etpl',
+    LABELS: '/fee-categories/etpl/labels',
+  }),
+  FEE_CATEGORY_LABEL: Object.freeze({ BASE: '/fee-category-labels/etpl' }),
+  FEE_HEADING: Object.freeze({
+    BASE: '/fee-headings/etpl',
+    CATEGORIES: '/fee-headings/etpl/categories',
+  }),
+  FEE_TYPE: Object.freeze({ BASE: '/fee-types/etpl' }),
+  INSTITUTION_OPTION: Object.freeze({ INSTITUTES: '/options/etpl/institutes' }),
+  NATIONALITY: Object.freeze({ BASE: '/nationalities/etpl' }),
+  RELIGION: Object.freeze({ BASE: '/religions/etpl' }),
+  ROOM_CATEGORY: Object.freeze({ BASE: '/room-categories/etpl' }),
+  ROOM_TYPE: Object.freeze({ BASE: '/room-types/etpl' }),
+  SERVICE_MODULE_PERMISSION: Object.freeze({
+    BASE: '/service-module-permissions/etpl',
+    FORM: '/service-module-permissions/etpl/form',
+  }),
+  SERVICE_ROLE: Object.freeze({ BASE: '/service-roles/etpl' }),
+  STAFF_SUB_CATEGORY: Object.freeze({
+    BASE: '/staff-sub-categories/etpl',
+    STAFF_CATEGORIES: '/staff-sub-categories/etpl/staff-categories',
+  }),
+  STANDARD: Object.freeze({ BASE: '/standards/etpl' }),
+  STANDARD_YEAR: Object.freeze({ BASE: '/standard-years/etpl' }),
+  SUBJECT: Object.freeze({
+    BASE: '/subjects/etpl',
+    TYPES: '/subjects/etpl/types',
+  }),
+  SUBJECT_ACTIVITY: Object.freeze({
+    ACTIVITY: (activityId) => `/subject-activities/etpl/activities/${activityId}`,
+    BASE: '/subject-activities/etpl',
+    SUBJECTS: '/subject-activities/etpl/subjects',
+  }),
+
+  // Certificates / Notifications
+  CERTIFICATE_MAPPING: Object.freeze({
+    BASE: '/institution-certificate-mappings/etpl',
+    TOKENS: '/institution-certificate-mappings/etpl/tokens',
+  }),
+  DYNAMIC_TEMPLATE: Object.freeze({ BASE: '/dynamic-templates/etpl' }),
+  INSTITUTION_NOTIFICATION: Object.freeze({ BASE: '/institution-notifications/etpl' }),
+
+  // Templates / Messaging
+  EMAIL_TEMPLATE: Object.freeze({ BASE: '/email-templates/etpl' }),
+  MESSAGE_CREDIT: Object.freeze({
+    BASE: '/message-credit-details/etpl',
+    CREDITS: (institutionId) => `/message-credit-details/etpl/${institutionId}`,
+  }),
+  SENDER_ENTITY: Object.freeze({ BASE: '/sender-entities/etpl' }),
+  SMS_TEMPLATE: Object.freeze({
+    BASE: '/sms-templates/etpl',
+    SENDER_IDS: '/options/etpl/sender-ids',
+  }),
+  TEMPLATE_OPTION: Object.freeze({
+    CATEGORIES: '/options/etpl/template-categories',
+    MODULES: '/options/etpl/sms-modules',
+    ROLES: '/options/etpl/roles',
+    SUBCATEGORIES: '/options/etpl/template-subcategories',
+  }),
+  TEMPLATE_SUBCATEGORY: Object.freeze({ BASE: '/template-subcategories/etpl' }),
+  TEMPLATE_TOKEN: Object.freeze({ BASE: '/template-tokens/etpl' }),
+
+  // Menu / Modules / Content
+  CONTENT_PAGE: Object.freeze({
+    BASE: '/content-pages/etpl',
+    TOGGLE_STATUS: (id) => `/content-pages/etpl/${id}/toggle-status`,
+  }),
+  MENU: Object.freeze({
+    CENTRAL: '/menu/central',
+    INSTITUTION: (institutionId) => `/institutions/${institutionId}/menu`,
+  }),
+  MODULE: Object.freeze({
+    BASE: '/modules/etpl',
+    INSTITUTION_MODULES: '/modules/etpl/institution-modules',
+    OPTIONS: '/modules/etpl/options',
+  }),
+  ROLE: Object.freeze({
+    BASE: '/roles/etpl',
+    LABELS: '/roles/etpl/role-labels',
+  }),
+});

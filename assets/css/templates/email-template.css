@@ -1,0 +1,4 @@
+/* Same rule as the <style> block of the Blade email template pages: hide the page scrollbar (Chrome, Safari) */
+body::-webkit-scrollbar {
+    display: none;
+}

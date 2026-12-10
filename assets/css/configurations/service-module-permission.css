@@ -1,0 +1,5 @@
+/* Column widths of the Blade's DataTable on the Module Permission List (5% / 15% / 70% / 10%). */
+.permission-col-number { width: 5%; }
+.permission-col-role { width: 15%; }
+.permission-col-module { width: 70%; }
+.permission-col-action { width: 10%; }

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Multitenant Egenius v2.0</title>
+    <link rel="icon" type="image/png" href="../../assets/img/egenius_logo.png">
+
+    <!-- Fonts and icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700|Noto+Sans:300,400,500,600,700,800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.3.67/css/materialdesignicons.min.css" integrity="sha512-nRzny9w0V2Y1/APe+iEhKAwGAc+K8QYCw4vJek3zXhdn92HtKt226zHs9id8eUq+uYJKaH2gPyuLcaG/dE5c7A==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Theme (same files as the Laravel dashboard) -->
+    <link rel="stylesheet" href="../../assets/vendor/css/corporate-ui-dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/app-theme.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/sweetalert2.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/datatables.css">
+
+    <!-- This project -->
+    <link rel="stylesheet" href="../../assets/css/sidebar.css">
+    <link rel="stylesheet" href="../../assets/css/layout.css">
+    <link rel="stylesheet" href="../../assets/css/parsley.css">
+
+    <!-- Plugin used by the Blade page: bootstrap-select -->
+    <link rel="stylesheet" href="../../assets/vendor/css/bootstrap-select.css">
+</head>
+<body class="bg-gray-100">
+    <aside id="sidebar" class="app-sidebar is-loading"></aside>
+
+    <main class="app-main position-relative max-height-vh-100 h-100">
+        <nav id="pageNavbar" data-page-title="Module"></nav>
+        <div class="top-0 bg-cover z-index-n1 min-height-120 max-height-200 h-25 position-absolute w-100 start-0 end-0 page-banner"></div>
+        <div class="px-5 py-4 container-fluid">
+            <div class="row">
+                <div class="mx-auto col-lg-11 col-12">
+                    <div class="mt-4 card blur card-body">
+                        <h6 class="mb-0">Edit Module</h6>
+                        <form id="moduleForm" novalidate>
+                            <div class="row">
+                                <div class="form-floating col-12 col-lg-4 p-2">
+                                    <input type="text" class="form-control" id="module_label" name="moduleLabel" placeholder="" autocomplete="off" required>
+                                    <label for="module_label">Module Label<span class="text-danger">*</span></label>
+                                </div>
+
+                                <div class="form-floating col-12 col-lg-4 p-2">
+                                    <input type="text" class="form-control" id="display_name" name="displayName" placeholder="" autocomplete="off" required>
+                                    <label for="display_name">Module Display Name<span class="text-danger">*</span></label>
+                                </div>
+
+                                <div class="col-12 col-lg-4 p-2">
+                                    <select class="form-control selectpicker" name="parentId" id="parent_id" data-size="5" data-style="select-with-transition" title="Parent Modules" data-live-search="true" data-parsley-errors-container=".parentModuleError" data-container="body" data-header="Parent Modules">
+                                    </select>
+                                    <div class="parentModuleError"></div>
+                                </div>
+
+                                <div class="form-floating col-12 col-lg-4 p-2">
+                                    <input type="text" class="form-control" id="icon" name="icon" placeholder="" autocomplete="off" required>
+                                    <label for="icon">Icon<span class="text-danger">*</span></label>
+                                </div>
+
+                                <div class="form-floating col-12 col-lg-4 p-2">
+                                    <input type="text" class="form-control" id="file_path" name="filePath" placeholder="" autocomplete="off" required>
+                                    <label for="file_path">File Url<span class="text-danger">*</span></label>
+                                </div>
+
+                                <div class="form-floating col-12 col-lg-4 p-2">
+                                    <input type="text" class="form-control" id="page_name" name="page" placeholder="" autocomplete="off" required>
+                                    <label for="page_name">Page Name<span class="text-danger">*</span></label>
+                                </div>
+
+                                <div class="col-12 col-lg-4 p-2">
+                                    <select class="form-control selectpicker" name="type" id="access_type" data-size="5" data-style="select-with-transition" title="Type" data-live-search="true" required="required" data-parsley-errors-container=".typeError" data-container="body" data-header="Type<span class='text-danger'>*</span>">
+                                        <option value="Web">Web</option>
+                                        <option value="App">App</option>
+                                        <option value="Both">Both</option>
+                                    </select>
+                                    <div class="typeError"></div>
+                                </div>
+
+                                <div class="col-12 col-lg-4 p-2">
+                                    <select class="form-control selectpicker" name="configurationRequired" id="is_configuration_required" data-size="5" data-style="select-with-transition" title="Configuration Required ?" data-live-search="true" required="required" data-parsley-errors-container=".configurationError" data-container="body" data-header="Configuration Required ?<span class='text-danger'>*</span>">
+                                        <option value="No">No</option>
+                                        <option value="Yes">Yes</option>
+                                    </select>
+                                    <div class="configurationError"></div>
+                                </div>
+
+                                <div class="col-12 col-lg-4 p-2">
+                                    <select class="form-control selectpicker" name="accessFor" id="access_for" data-size="5" data-style="select-with-transition" title="Access For" data-live-search="true" required="required" data-parsley-errors-container=".accessForError" data-container="body" data-header="Access For<span class='text-danger'>*</span>">
+                                        <option value="institution">Institution</option>
+                                        <option value="service">Service</option>
+                                        <option value="developer">Developer</option>
+                                    </select>
+                                    <div class="accessForError"></div>
+                                </div>
+
+                                <div class="col-12 col-lg-4 p-2">
+                                    <select class="form-control selectpicker" name="customFieldRequired" id="is_custom_field_required" data-size="5" data-style="select-with-transition" title="Custom Field Required ?" data-live-search="true" required="required" data-parsley-errors-container=".customError" data-container="body" data-header="Custom Field Required ?<span class='text-danger'>*</span>">
+                                        <option value="No">No</option>
+                                        <option value="Yes">Yes</option>
+                                    </select>
+                                    <div class="customError"></div>
+                                </div>
+
+                                <div class="col-12 col-lg-4 p-2">
+                                    <select class="form-control selectpicker" name="smsMapped" id="sms_mapped" data-size="5" data-style="select-with-transition" title="Is SMS Mapped ?" data-live-search="true" required="required" data-parsley-errors-container=".smsError" data-container="body" data-header="Is SMS Mapped ?<span class='text-danger'>*</span>">
+                                        <option value="No">No</option>
+                                        <option value="Yes">Yes</option>
+                                    </select>
+                                    <div class="smsError"></div>
+                                </div>
+
+                                <div class="col-12 col-lg-4 p-2">
+                                    <select class="form-control selectpicker" name="emailMapped" id="email_mapped" data-size="5" data-style="select-with-transition" title="Is Email Mapped ?" data-live-search="true" required="required" data-parsley-errors-container=".emailError" data-container="body" data-header="Is Email Mapped ?<span class='text-danger'>*</span>">
+                                        <option value="No">No</option>
+                                        <option value="Yes">Yes</option>
+                                    </select>
+                                    <div class="emailError"></div>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 d-flex justify-content-end">
+                                <a href="module.html" type="button" name="button" class="m-0 btn btn-outline-warning">Cancel</a>
+                                <button type="submit" class="m-0 btn btn-outline-success ms-2" id="submit" name="submit">Submit</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="../../assets/vendor/js/popper.min.js"></script>
+    <script src="../../assets/vendor/js/bootstrap.min.js"></script>
+    <script src="../../assets/vendor/js/sweetalert2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.14.0-beta2/js/bootstrap-select.min.js"></script>
+
+    <script type="module" src="../../assets/js/app/presentation/guards/authGuard.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/sidebar.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/navbar.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/userMenu.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/pages/developer/editModulePage.js"></script>
+</body>
+</html>

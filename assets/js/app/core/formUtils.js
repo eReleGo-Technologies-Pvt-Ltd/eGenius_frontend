@@ -1,0 +1,82 @@
+export function setBusy(button, busy, busyLabel = 'Please wait…') {
+  if (!button) return;
+  if (busy) { button.dataset.label = button.textContent; button.textContent = busyLabel; button.disabled = true; }
+  else { button.textContent = button.dataset.label || button.textContent; button.disabled = false; }
+}
+
+export function setFieldsLocked(form, locked) {
+  form.querySelectorAll('input').forEach((input) => { input.readOnly = locked; });
+  form.setAttribute('aria-busy', locked ? 'true' : 'false');
+}
+
+// Same input rule as the old Laravel forms (onkeypress): only letters and spaces can be typed or pasted.
+export function allowOnlyLetters(input) {
+  input.addEventListener('input', () => {
+    const cleaned = input.value.replace(/[^A-Za-z ]/g, '');
+    if (cleaned !== input.value) input.value = cleaned;
+  });
+}
+
+// Required-field check with the Laravel pages' look (Parsley.js): the field gets the error classes and a red
+// "This value is required." line under it (styles: assets/css/parsley.css). Returns true when the form is valid.
+const REQUIRED_MESSAGE = 'This value is required.';
+const ERROR_LIST_CLASS = 'parsley-errors-list';
+
+// The element the message goes right after, like Parsley: the field itself (inside its column, so a row's other columns stay in place),
+// or its bootstrap-select wrapper.
+const messageAnchor = (field) => field.closest('.bootstrap-select') || field;
+
+function showRequiredMessage(field) {
+  const anchor = messageAnchor(field);
+  const existing = anchor.nextElementSibling;
+  if (existing && existing.classList.contains(ERROR_LIST_CLASS)) return;
+  const list = document.createElement('ul');
+  list.className = `${ERROR_LIST_CLASS} filled`;
+  const item = document.createElement('li');
+  item.className = 'parsley-required';
+  item.textContent = REQUIRED_MESSAGE;
+  list.appendChild(item);
+  anchor.insertAdjacentElement('afterend', list);
+}
+
+function clearRequiredMessage(field) {
+  const next = messageAnchor(field).nextElementSibling;
+  if (next && next.classList.contains(ERROR_LIST_CLASS)) next.remove();
+}
+
+function markField(field, empty) {
+  field.classList.toggle('is-invalid', empty);
+  field.classList.toggle('text-danger', empty);
+  if (empty) showRequiredMessage(field); else clearRequiredMessage(field);
+}
+
+export function validateRequired(form) {
+  let firstInvalid = null;
+  form.querySelectorAll('[required]').forEach((field) => {
+    const empty = !field.value.trim();
+    markField(field, empty);
+    if (empty && !firstInvalid) firstInvalid = field;
+  });
+  if (firstInvalid) firstInvalid.focus({ preventScroll: false });
+  return !firstInvalid;
+}
+
+// Like Parsley's triggerAfterFailure: once a field has failed, it is checked again while the user types / changes it / leaves it.
+export function clearInvalidOnInput(form) {
+  ['input', 'change', 'focusout'].forEach((eventName) => form.addEventListener(eventName, (event) => {
+    const field = event.target;
+    if (!(field instanceof HTMLElement) || !field.matches('[required]') || !field.classList.contains('is-invalid')) return;
+    markField(field, !field.value.trim());
+  }));
+}
+
+// { fieldName: value } of the named fields inside a form or row.
+export function readFieldValues(container, names) {
+  return Object.fromEntries(names.map((name) => [name, container.querySelector(`[name="${name}"]`).value]));
+}
+
+// Clears a form back to the HTML defaults. A select without a default option shows its title (no choice), like the Blade after a page reload.
+export function resetForm(form) {
+  form.reset();
+  form.querySelectorAll('select').forEach((select) => { if (!select.querySelector('option[selected]')) select.selectedIndex = -1; });
+}
