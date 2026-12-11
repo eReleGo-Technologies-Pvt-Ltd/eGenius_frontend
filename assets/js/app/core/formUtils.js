@@ -17,6 +17,14 @@ export function allowOnlyLetters(input) {
   });
 }
 
+// Same input rule as the old Laravel forms (onkeypress charCode 48-57): only digits can be typed or pasted.
+export function allowOnlyDigits(input) {
+  input.addEventListener('input', () => {
+    const cleaned = input.value.replace(/\D/g, '');
+    if (cleaned !== input.value) input.value = cleaned;
+  });
+}
+
 // Required-field check with the Laravel pages' look (Parsley.js): the field gets the error classes and a red
 // "This value is required." line under it (styles: assets/css/parsley.css). Returns true when the form is valid.
 const REQUIRED_MESSAGE = 'This value is required.';
