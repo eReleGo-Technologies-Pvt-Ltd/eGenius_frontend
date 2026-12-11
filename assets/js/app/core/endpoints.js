@@ -46,6 +46,12 @@ export const ENDPOINTS = Object.freeze({
     BASE: '/service-module-permissions/etpl',
     FORM: '/service-module-permissions/etpl/form',
   }),
+  SERVICE_EMPLOYEE: Object.freeze({
+    BASE: '/service-employees/etpl',
+    TOGGLE_STATUS: (id) => `/service-employees/etpl/${id}/toggle-status`,
+    ROLE_OPTIONS: '/options/etpl/service-roles',
+    REPORTING_MANAGER_OPTIONS: '/options/etpl/service-employees',
+  }),
   SERVICE_ROLE: Object.freeze({ BASE: '/service-roles/etpl' }),
   STAFF_SUB_CATEGORY: Object.freeze({
     BASE: '/staff-sub-categories/etpl',

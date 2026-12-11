@@ -35,3 +35,12 @@ export function enhanceSelectPickers(container) {
   const $ = jquery();
   if ($ && $.fn.selectpicker) $(container).find('.selectpicker').selectpicker().selectpicker('refresh');
 }
+
+// Sets the choice of a select, also when bootstrap-select has (or has not yet) been started on it: its own 'val' API redraws the button text.
+// An empty value leaves the select showing its title (no choice).
+export function setSelectPickerValue(select, value) {
+  select.value = value;
+  if (!value) select.selectedIndex = -1;
+  const $ = jquery();
+  if ($ && $.fn.selectpicker) $(select).selectpicker('val', value || '');
+}

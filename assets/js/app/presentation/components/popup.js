@@ -39,13 +39,14 @@ async function confirmAction(text, confirmButtonText) {
   return false;
 }
 
-const confirmDelete = () => confirmAction('Are you sure you want to delete this?', 'Yes, delete it!');
+const confirmDelete = (confirmButtonText = 'Yes, delete it!') => confirmAction('Are you sure you want to delete this?', confirmButtonText);   // a page may pass its Blade's own button text
 const confirmStatusChange = () => confirmAction('Are you sure you want to change the status?', 'Yes, change it!');
 
 export const popup = {
   success: (text) => showPopup('success', text),
   warning: (text) => showPopup('warning', text),
   error: (text) => showPopup('error', text),
+  confirm: confirmAction,                       // any text and button text, same Cancel -> "Cancelled" popup
   confirmDelete,
   confirmStatusChange,
 };

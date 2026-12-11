@@ -26,6 +26,7 @@ export { roleApi } from './configurations/roleApi.js';
 export { roomCategoryApi } from './configurations/roomCategoryApi.js';
 export { roomTypeApi } from './configurations/roomTypeApi.js';
 export { senderEntityApi } from './configurations/senderEntityApi.js';
+export { serviceEmployeeApi } from './configurations/serviceEmployeeApi.js';
 export { serviceRoleApi } from './configurations/serviceRoleApi.js';
 export { smsTemplateApi } from './templates/smsTemplateApi.js';
 export { staffSubCategoryApi } from './configurations/staffSubCategoryApi.js';
