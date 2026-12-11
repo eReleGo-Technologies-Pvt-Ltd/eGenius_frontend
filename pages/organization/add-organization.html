@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Multitenant Egenius v2.0</title>
+    <link rel="icon" type="image/png" href="../../assets/img/egenius_logo.png">
+
+    <!-- Fonts and icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700|Noto+Sans:300,400,500,600,700,800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.3.67/css/materialdesignicons.min.css" integrity="sha512-nRzny9w0V2Y1/APe+iEhKAwGAc+K8QYCw4vJek3zXhdn92HtKt226zHs9id8eUq+uYJKaH2gPyuLcaG/dE5c7A==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Theme (same files as the Laravel dashboard) -->
+    <link rel="stylesheet" href="../../assets/vendor/css/corporate-ui-dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/app-theme.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/sweetalert2.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/datatables.css">
+
+    <!-- This project -->
+    <link rel="stylesheet" href="../../assets/css/sidebar.css">
+    <link rel="stylesheet" href="../../assets/css/layout.css">
+    <link rel="stylesheet" href="../../assets/css/parsley.css">
+    <link rel="stylesheet" href="../../assets/css/organization/organization-form.css">
+
+    <!-- Plugins used by the Blade page: bootstrap-select, bootstrap-datetimepicker, jQuery UI autocomplete and Dropify (same files as the Laravel layout) -->
+    <link rel="stylesheet" href="../../assets/vendor/css/bootstrap-select.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/bootstrap-datetimepicker.min.css">
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.11.1/themes/smoothness/jquery-ui.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/css/dropify.css" integrity="sha512-In/+MILhf6UMDJU4ZhDL0R0fEpsp4D3Le23m6+ujDWXwl3whwpucJG1PEmI3B07nyJx+875ccs+yX2CqQJUxUw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+</head>
+<body class="bg-gray-100">
+    <aside id="sidebar" class="app-sidebar is-loading"></aside>
+
+    <main class="app-main position-relative max-height-vh-100 h-100">
+        <nav id="pageNavbar" data-page-title="Organization"></nav>
+        <div class="top-0 bg-cover z-index-n1 min-height-120 max-height-200 h-25 position-absolute w-100 start-0 end-0 page-banner"></div>
+        <div class="px-5 py-4 container-fluid">
+            <div class="row">
+                <div class="mx-auto col-lg-10 col-12">
+                    <div class="mt-4 card blur card-body">
+                        <div class="accordion" id="accordionExample">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingOne">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">Organization</button>
+                                </h2>
+                                <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                    <div class="accordion-body">
+                                        <form id="organizationForm" novalidate>
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <div class="row">
+                                                        <div class="form-floating form-group col-12 col-lg-12">
+                                                            <input type="text" class="form-control input" id="organization_name" name="organization_name" autocomplete="off" placeholder="" required>
+                                                            <label for="organization_name">Organization/Trust<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="text" class="form-control" id="pincode" name="pincode" minLength="6" maxlength="6" number="true" autocomplete="off" placeholder="" required>
+                                                            <label for="pincode">Pincode<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="text" class="form-control not-allowed" id="post_office" name="post_office" autocomplete="off" placeholder="" required>
+                                                            <label for="post_office">Post Office<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="text" class="form-control not-allowed" id="taluk" name="taluk" autocomplete="off" placeholder="" required>
+                                                            <label for="taluk">City/Taluk<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <input type="hidden" name="city" id="city">
+                                                        <input type="hidden" name="state" id="state">
+                                                        <input type="hidden" name="country" id="country" value="India">
+
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="text" class="form-control not-allowed" id="district" name="district" autocomplete="off" placeholder="" required>
+                                                            <label for="district">District<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-12">
+                                                            <textarea class="form-control input-address" rows="3" name="organization_address" id="organization_address" autocomplete="off" placeholder="" required></textarea>
+                                                            <label for="organization_address">Address<span class="text-danger">*</span></label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="form-floating form-group col-12 col-lg-4">
+                                                            <input type="text" class="form-control" id="office_mobile_number" name="office_mobile_number" number="true" minlength="10" maxlength="10" autocomplete="off" placeholder="" required>
+                                                            <label for="office_mobile_number">Mobile Number<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-4">
+                                                            <input type="email" class="form-control" id="office_email_id" name="office_email_id" autocomplete="off" placeholder="" required>
+                                                            <label for="office_email_id">Office Email ID<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-4">
+                                                            <input type="text" class="form-control" id="landline_number" name="landline_number" autocomplete="off" placeholder="" maxlength="15">
+                                                            <label for="landline_number">Landline No</label>
+                                                        </div>
+                                                    </div>
+
+                                                    <h6 class="my-3 fw-bold fs-14">Website/GST/PAN Details</h6>
+                                                    <div class="row">
+                                                        <div class="form-floating col-12 col-lg-4 p-2 url-custom-wrap">
+                                                            <input type="text" class="form-control url-custom-input" id="website_url" name="website_url" autocomplete="off" placeholder="" required>
+                                                            <label for="website_url">Website URL<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-4">
+                                                            <input type="text" class="form-control" id="gst_number" name="gst_number" autocomplete="off" placeholder="" maxlength="15" minlength="15">
+                                                            <label for="gst_number">GST Number</label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-4">
+                                                            <input type="text" class="form-control" id="pan_number" name="pan_number" autocomplete="off" placeholder="" maxlength="10" minlength="10">
+                                                            <label for="pan_number">PAN Number</label>
+                                                        </div>
+                                                    </div>
+
+                                                    <h6 class="my-3 fw-bold fs-14 text-dark">Agreement Details</h6>
+                                                    <div class="row">
+                                                        <div class="form-floating form-group col-12 col-lg-4">
+                                                            <input type="text" class="form-control datepicker" id="po_signed_date" name="po_signed_date" autocomplete="off" placeholder="" required>
+                                                            <label for="po_signed_date">PO Date<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-4">
+                                                            <input type="text" class="form-control datepicker" id="po_effective_date" name="po_effective_date" autocomplete="off" placeholder="" required>
+                                                            <label for="po_effective_date">PO Effective Date<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-4">
+                                                            <input type="text" class="form-control" id="contract_period" name="contract_period" autocomplete="off" placeholder="" required>
+                                                            <label for="contract_period">Contract Period(In Years)<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <input type="hidden" name="expiry_po_date" id="expiry_po_date">
+                                                        <input type="hidden" name="renewal_period" id="renewal_period">
+                                                    </div>
+
+                                                    <h6 class="my-3 fw-bold fs-14">Website Settings</h6>
+                                                    <div class="row">
+                                                        <div class="col-6 col-lg-12 form-group">
+                                                            <select class="form-control selectpicker" name="login_template" id="login_template" data-style="select-with-transition" title="Login Page Template" data-header="Login Page Template" data-parsley-errors-container=".loginTemplateError">
+                                                                <option value="login">Default</option>
+                                                                <option value="login1">Login Template1</option>
+                                                            </select>
+                                                            <div class="loginTemplateError"></div>
+                                                        </div>
+
+                                                        <div class="col-12 col-lg-6 d-none" id="loginPageSection">
+                                                            <label class="control-label">Login Page Background</label>
+                                                            <input type="file" class="loginPage_attachment" data-height="100" name="loginPage_attachment" id="customFile" data-allowed-file-extensions="png jpg jpeg" data-parsley-errors-container=".loginPageAttachmentError">
+                                                            <div class="loginPageAttachmentError"></div>
+                                                        </div>
+
+                                                        <div class="col-12 col-lg-6 d-none" id="dashboardPageSection">
+                                                            <label class="control-label">Dashboard Page Background</label>
+                                                            <input type="file" class="dashboardPage_attachment" data-height="100" name="dashboardPage_attachment" id="customFile" data-allowed-file-extensions="png jpg jpeg" data-parsley-errors-container=".dashboardPageAttachmentError">
+                                                            <div class="dashboardPageAttachmentError"></div>
+                                                        </div>
+                                                    </div>
+
+                                                    <h6 class="my-3 fw-bold fs-14">Attachment</h6>
+                                                    <div class="row">
+                                                        <div class="col-12 col-lg-2">
+                                                            <label class="control-label">Org Logo<span class="text-danger">*</span></label>
+                                                            <input type="file" class="organization_logo" data-height="100" name="organization_logo" id="customFile" data-allowed-file-extensions="png jpg jpeg" required data-parsley-errors-container=".organizationLogoError">
+                                                            <div class="organizationLogoError"></div>
+                                                        </div>
+
+                                                        <div class="col-12 col-lg-2">
+                                                            <label class="control-label">MOU/PO Copy</label>
+                                                            <input type="file" class="po_attachment" data-height="100" name="po_attachment" id="customFile" data-allowed-file-extensions="png jpg jpeg pdf docx doc" data-parsley-errors-container=".poAttachmentError">
+                                                            <div class="poAttachmentError"></div>
+                                                        </div>
+
+                                                        <div class="col-12 col-lg-2">
+                                                            <label class="control-label">GST Copy</label>
+                                                            <input type="file" class="gst_attachment" data-height="100" name="gst_attachment" id="customFile" data-allowed-file-extensions="png jpg jpeg pdf docx doc" data-parsley-errors-container=".gstAttachmentError">
+                                                            <div class="gstAttachmentError"></div>
+                                                        </div>
+
+                                                        <div class="col-12 col-lg-2">
+                                                            <label class="control-label">PAN Copy</label>
+                                                            <input type="file" class="pan_attachment" data-height="100" name="pan_attachment" id="customFile" data-allowed-file-extensions="png jpg jpeg pdf docx doc" data-parsley-errors-container=".panAttachmentError">
+                                                            <div class="panAttachmentError"></div>
+                                                        </div>
+
+                                                        <div class="col-12 col-lg-2">
+                                                            <label class="control-label">Reg Cert Copy</label>
+                                                            <input type="file" class="registration_attachment" data-height="100" name="registration_attachment" id="customFile" data-allowed-file-extensions="png jpg jpeg pdf docx doc" data-parsley-errors-container=".registrationAttachmentError">
+                                                            <div class="registrationAttachmentError"></div>
+                                                        </div>
+
+                                                        <div class="col-12 col-lg-2">
+                                                            <label class="control-label">Cancelled Cheque</label>
+                                                            <input type="file" class="cancelled_cheque" data-height="100" name="cancelled_cheque" id="customFile" data-allowed-file-extensions="png jpg jpeg" data-parsley-errors-container=".cancelledChequeError">
+                                                            <div class="cancelledChequeError"></div>
+                                                        </div>
+                                                    </div>
+
+                                                    <h6 class="my-3 fw-bold fs-14">Management Details</h6>
+
+                                                    <div id="repeater">
+                                                        <input type="hidden" name="totalCount" id="totalCount" value="1">
+                                                    </div>
+
+                                                    <h6 class="my-3 fw-bold fs-14 text-dark">POC (Point Of Contact)</h6>
+                                                    <div class="row">
+                                                        <h6 class="my-1 fs-13 text-body">Level 1</h6>
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="text" class="form-control" id="poc_name1" name="poc_name1" autocomplete="off" placeholder="" required>
+                                                            <label for="poc_name1">Name<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="text" class="form-control poc_designation" id="poc_designation1" name="poc_designation1" autocomplete="off" placeholder="" required>
+                                                            <label for="poc_designation1">Designation<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="text" class="form-control" id="poc_phoneNumber1" name="poc_phoneNumber1" minlength="10" maxlength="10" autocomplete="off" placeholder="" required>
+                                                            <label for="poc_phoneNumber1">Phone No<span class="text-danger">*</span></label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="email" class="form-control" id="poc_email_Id1" name="poc_email_Id1" autocomplete="off" placeholder="" required>
+                                                            <label for="poc_email_Id1">Email ID<span class="text-danger">*</span></label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <h6 class="my-1 fs-13 text-body">Level 2</h6>
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="text" class="form-control" id="poc_name2" name="poc_name2" autocomplete="off" placeholder="">
+                                                            <label for="poc_name2">Name</label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="text" class="form-control poc_designation" id="poc_designation2" name="poc_designation2" autocomplete="off" placeholder="">
+                                                            <label for="poc_designation2">Designation</label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="text" class="form-control" id="poc_phoneNumber2" name="poc_phoneNumber2" minlength="10" maxlength="10" autocomplete="off" placeholder="">
+                                                            <label for="poc_phoneNumber2">Phone No</label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="email" class="form-control" id="poc_email_Id2" name="poc_email_Id2" autocomplete="off" placeholder="">
+                                                            <label for="poc_email_Id2">Email ID</label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <h6 class="my-1 fs-13 text-body">Level 3</h6>
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="text" class="form-control" id="poc_name3" name="poc_name3" autocomplete="off" placeholder="">
+                                                            <label for="poc_name3">Name</label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="text" class="form-control poc_designation" id="poc_designation3" name="poc_designation3" autocomplete="off" placeholder="">
+                                                            <label for="poc_designation3">Designation</label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="text" class="form-control" id="poc_phoneNumber3" name="poc_phoneNumber3" minlength="10" maxlength="10" autocomplete="off" placeholder="">
+                                                            <label for="poc_phoneNumber3">Phone No</label>
+                                                        </div>
+
+                                                        <div class="form-floating form-group col-12 col-lg-3">
+                                                            <input type="email" class="form-control" id="poc_email_Id3" name="poc_email_Id3" autocomplete="off" placeholder="">
+                                                            <label for="poc_email_Id3">Email ID</label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="mt-3 mb-2 d-flex justify-content-end">
+                                                        <a href="organization.html" type="button" name="button" class="m-0 btn btn-outline-warning">Cancel</a>
+                                                        <button type="submit" class="m-0 btn btn-outline-success ms-2" id="submit" name="submit">Submit</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- One management row (cloned by repeater.js) -->
+    <template id="managementRowTemplate">
+        <div class="row">
+            <div class="form-floating form-group col-12 col-lg-3">
+                <input type="text" class="form-control" id="management_name" name="management_name[]" autocomplete="off" placeholder="" required>
+                <label for="management_name">Name<span class="text-danger">*</span></label>
+            </div>
+
+            <div class="form-floating form-group col-12 col-lg-3">
+                <input type="text" class="form-control management_designation" id="management_designation" name="management_designation[]" autocomplete="off" placeholder="" required>
+                <label for="management_designation">Designation<span class="text-danger">*</span></label>
+            </div>
+
+            <div class="form-floating form-group col-12 col-lg-2">
+                <input type="text" class="form-control" id="management_phoneNumber" name="management_phoneNumber[]" minlength="10" maxlength="10" autocomplete="off" placeholder="" required>
+                <label for="management_phoneNumber">Phone No<span class="text-danger">*</span></label>
+            </div>
+
+            <div class="form-floating form-group col-12 col-lg-3">
+                <input type="email" class="form-control" id="management_email_id" name="management_email_id[]" autocomplete="off" placeholder="" required>
+                <label for="management_email_id">Email ID<span class="text-danger">*</span></label>
+            </div>
+
+            <div class="col-12 col-lg-1">
+                <button type="button" class="btn btn-outline-success btn-xs m-0 my-2" data-action="add-row"><i class="fa-solid fa-circle-plus"></i></button>
+                <button type="button" class="btn btn-outline-danger btn-xs m-0 my-2 remove_button" data-action="remove-row"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+        </div>
+    </template>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="../../assets/vendor/js/popper.min.js"></script>
+    <script src="../../assets/vendor/js/bootstrap.min.js"></script>
+    <script src="../../assets/vendor/js/sweetalert2.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.0/jquery-ui.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.14.0-beta2/js/bootstrap-select.min.js"></script>
+    <script src="../../assets/vendor/js/moment.min.js"></script>
+    <script src="../../assets/vendor/js/bootstrap-datetimepicker.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js" integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <script type="module" src="../../assets/js/app/presentation/guards/authGuard.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/sidebar.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/navbar.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/userMenu.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/pages/organization/addOrganizationPage.js"></script>
+</body>
+</html>

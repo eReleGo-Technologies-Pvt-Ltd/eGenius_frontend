@@ -1,0 +1,3 @@
+/* Organization list: icon alignment of the hover details (the Blade sets these as inline styles). */
+.popover__content .text label i { vertical-align: middle; }
+.popover__content .copy-link i { vertical-align: super; }

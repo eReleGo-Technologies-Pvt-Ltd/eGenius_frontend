@@ -24,8 +24,9 @@ const baseOptions = {
   baseURL: CONFIG.API_BASE_URL + CONFIG.API_VERSION,
   timeout: CONFIG.REQUEST_TIMEOUT_MS,
   headers: { Accept: 'application/json' },
-  // a body that is not JSON (or is empty) counts as null, as before
+  // a body that is not JSON (or is empty) counts as null, as before; a file download (responseType 'blob') keeps its Blob
   transformResponse: [(text) => {
+    if (typeof Blob !== 'undefined' && text instanceof Blob) return text;
     if (typeof text !== 'string' || !text) return null;
     try { return JSON.parse(text); } catch { return null; }
   }],

@@ -8,6 +8,7 @@ export const ENDPOINTS = Object.freeze({
   AUTH: Object.freeze({
     FORGOT_PASSWORD: '/auth/password/forgot',
     IMPERSONATE: '/auth/impersonate',
+    IMPERSONATE_HANDOFF: '/auth/impersonate/handoff',
     LOGIN: '/auth/login',
     LOGOUT: '/auth/logout',
     REFRESH: '/auth/refresh',
@@ -22,7 +23,14 @@ export const ENDPOINTS = Object.freeze({
   ADMISSION_TYPE: Object.freeze({ BASE: '/admission-types/etpl' }),
   BLOOD_GROUP: Object.freeze({ BASE: '/blood-groups/etpl' }),
   CASTE_CATEGORY: Object.freeze({ BASE: '/caste-categories/etpl' }),
-  COURSE_MASTER: Object.freeze({ BASE: '/course-masters/etpl' }),
+  COURSE_MASTER: Object.freeze({
+    BASE: '/course-masters/etpl',
+    BOARDS: '/course-masters/etpl/boards',
+    INSTITUTION_TYPES: '/course-masters/etpl/institution-types',
+    COURSES: '/course-masters/etpl/courses',
+    STREAMS: '/course-masters/etpl/streams',
+    COMBINATIONS: '/course-masters/etpl/combinations',
+  }),
   DEPARTMENT: Object.freeze({ BASE: '/departments/etpl' }),
   DESIGNATION: Object.freeze({ BASE: '/designations/etpl' }),
   DIVISION: Object.freeze({ BASE: '/divisions/etpl' }),
@@ -68,6 +76,30 @@ export const ENDPOINTS = Object.freeze({
     BASE: '/subject-activities/etpl',
     SUBJECTS: '/subject-activities/etpl/subjects',
   }),
+
+  // Organization / Institution
+  BUSINESS_ASSOCIATE: Object.freeze({ OF_INSTITUTE: '/public/etpl/business-associates' }),
+  DYNAMIC_URL: Object.freeze({
+    CHECK: '/dynamic-urls/etpl/check',
+    GENERATE: '/dynamic-urls/etpl/generate',
+  }),
+  INSTITUTE: Object.freeze({
+    BASE: '/institutes/etpl',
+    RENEWAL: (id) => `/institutes/etpl/${id}/renewal`,
+  }),
+  INSTITUTION_COURSE: Object.freeze({ BASE: '/institution-courses/etpl' }),
+  INSTITUTION_POC: Object.freeze({ BASE: '/institution-pocs/etpl' }),
+  ORGANIZATION: Object.freeze({
+    BASE: '/organizations/etpl',
+    ADDRESS: (id) => `/organizations/etpl/${id}/address`,
+    BULK_UPDATE: '/organizations/etpl/bulk-update',
+    BULK_UPDATE_SAMPLE: '/organizations/etpl/bulk-update/sample',
+    COUNTS: '/organizations/etpl/counts',
+    DESIGNATIONS: '/organizations/etpl/designations',
+    SEARCH: '/organizations/etpl/search',
+  }),
+  ORGANIZATION_MANAGEMENT: Object.freeze({ BASE: '/organization-managements/etpl' }),
+  PINCODE: Object.freeze({ BY_CODE: (pincode) => `/pincodes/${encodeURIComponent(pincode)}` }),
 
   // Certificates / Notifications
   CERTIFICATE_MAPPING: Object.freeze({

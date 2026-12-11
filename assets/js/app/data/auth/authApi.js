@@ -13,6 +13,8 @@ export const authApi = {
     api.post(ENDPOINTS.AUTH.SWITCH, { profileId, ...(institutionId ? { institutionId } : {}), ...(yearId ? { yearId } : {}) }),
   // Swagger: central admin only; returns tokens of the institution's super admin (impersonatedBy is set).
   impersonate: (institutionId) => api.post(ENDPOINTS.AUTH.IMPERSONATE, { institutionId }),
+  // Swagger: same checks as impersonate, but returns a one-time code { code, redirectUrl, host, expiresAt } for the institution's own domain (J19).
+  impersonateHandoff: (institutionId) => api.post(ENDPOINTS.AUTH.IMPERSONATE_HANDOFF, { institutionId }),
   // Swagger: always answers the same, registered or not. guard = "central" | "tools".
   forgotPassword: ({ email, guard }) => api.post(ENDPOINTS.AUTH.FORGOT_PASSWORD, { email, guard }, { skipAuth: true, includeMessage: true }),
   // Swagger: sets a new password with the token from the reset link and ends every session of the account.

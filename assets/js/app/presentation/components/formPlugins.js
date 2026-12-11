@@ -26,8 +26,16 @@ export function enhanceAutocomplete(input, { search, onSelect }) {
 }
 
 // Bootstrap 5 tooltip of an icon link (the Blade calls $('[data-bs-toggle="tooltip"]').tooltip()).
-export function enableTooltip(element) {
-  if (window.bootstrap && window.bootstrap.Tooltip) window.bootstrap.Tooltip.getOrCreateInstance(element);
+// options (optional): Bootstrap Tooltip options, e.g. { trigger: 'focus', title: 'text' } for a hint shown while an input has focus.
+export function enableTooltip(element, options = {}) {
+  if (window.bootstrap && window.bootstrap.Tooltip) window.bootstrap.Tooltip.getOrCreateInstance(element, options);
+}
+
+// Dropify boxes of the Blade's file inputs (jQuery plugin from the same CDN file as the Blade layout; its options come from the input's data-* attributes).
+// Without the plugin the plain file input still works.
+export function enhanceFileInputs(container) {
+  const $ = jquery();
+  if ($ && $.fn.dropify) $(container).find('input[type="file"]').dropify();
 }
 
 // Turns the .selectpicker selects of a container into bootstrap-select dropdowns (new rows) or redraws them (options or value changed).

@@ -25,14 +25,23 @@ export function allowOnlyDigits(input) {
   });
 }
 
+// Same input rule as the Blade's keypress filters with a regex (Organization name / address): only characters matching `allowedCharacter` can be
+// typed or pasted, and the text cannot start with a space.
+export function allowOnlyCharacters(input, allowedCharacter) {
+  input.addEventListener('input', () => {
+    const cleaned = [...input.value].filter((character) => allowedCharacter.test(character)).join('').replace(/^ +/, '');
+    if (cleaned !== input.value) input.value = cleaned;
+  });
+}
+
 // Required-field check with the Laravel pages' look (Parsley.js): the field gets the error classes and a red
 // "This value is required." line under it (styles: assets/css/parsley.css). Returns true when the form is valid.
 const REQUIRED_MESSAGE = 'This value is required.';
 const ERROR_LIST_CLASS = 'parsley-errors-list';
 
 // The element the message goes right after, like Parsley: the field itself (inside its column, so a row's other columns stay in place),
-// or its bootstrap-select wrapper.
-const messageAnchor = (field) => field.closest('.bootstrap-select') || field;
+// its bootstrap-select wrapper, or the Dropify box of a file input.
+const messageAnchor = (field) => field.closest('.bootstrap-select') || field.closest('.dropify-wrapper') || field;
 
 function showRequiredMessage(field) {
   const anchor = messageAnchor(field);
