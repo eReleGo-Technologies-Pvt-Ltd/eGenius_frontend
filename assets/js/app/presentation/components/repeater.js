@@ -8,7 +8,8 @@ const ROW_ANCESTOR_SELECTOR = '[data-id]';
 //   const rows = createRepeater({ container, template, onRowAdded: (row, { count, isAddedRow }) => {}, startCount: 0 });
 //   rows.reset();   // one empty first row     rows.addRow();   rows.rows()   // all row elements
 // The template row holds the "+" button (data-action="add-row") and/or the "x" button (data-action="remove-row"); the one a row does not need is removed.
-export function createRepeater({ container, template, onRowAdded = () => {}, startCount = 0 }) {
+// addedRowActionsClass: class of the column that holds the "x" button of an added row (default 'col-1'; the Organization Blade keeps 'col-12 col-lg-1').
+export function createRepeater({ container, template, onRowAdded = () => {}, startCount = 0, addedRowActionsClass = ADDED_ROW_ACTIONS_CLASS }) {
   let count = startCount;                             // startCount: rows that are already on the page (edit pages)
   const rows = () => [...container.querySelectorAll(ROW_SELECTOR)];
 
@@ -22,7 +23,7 @@ export function createRepeater({ container, template, onRowAdded = () => {}, sta
     const removeButton = row.querySelector('[data-action="remove-row"]');
     if (isAddedRow) {
       if (addButton) addButton.remove();
-      if (removeButton) { removeButton.id = String(count); removeButton.parentElement.className = ADDED_ROW_ACTIONS_CLASS; }
+      if (removeButton) { removeButton.id = String(count); removeButton.parentElement.className = addedRowActionsClass; }
     } else {
       if (removeButton) removeButton.remove();
       if (addButton) addButton.id = FIRST_ROW_ADD_BUTTON_ID;

@@ -5,9 +5,12 @@ export { normalizeEnvelope, SESSION_EXPIRED_EVENT, waitForRefresh, revokeRefresh
 
 // The only HTTP functions the data layer may use. Returns the envelope's `data` (null when empty), throws ApiError.
 // With includeMessage the result is { data, message } instead, for write calls whose success text comes from the server.
-async function call(method, path, { data, params, skipAuth = false, includeMessage = false } = {}) {
+// With responseType 'blob' (file downloads) the body is not an envelope: the Blob is returned as it is.
+const FILE_RESPONSE_TYPE = 'blob';
+async function call(method, path, { data, params, skipAuth = false, includeMessage = false, responseType } = {}) {
   try {
-    const response = await apiClient.request({ method, url: path, data, params, skipAuth });
+    const response = await apiClient.request({ method, url: path, data, params, skipAuth, ...(responseType ? { responseType } : {}) });
+    if (responseType === FILE_RESPONSE_TYPE) return response.data;
     const envelope = normalizeEnvelope(response.data);
     if (!envelope.success) {
       throw new ApiError({ status: 200, message: envelope.message, errors: envelope.errors,

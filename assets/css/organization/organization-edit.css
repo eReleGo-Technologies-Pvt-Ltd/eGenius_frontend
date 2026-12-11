@@ -1,0 +1,6 @@
+/* Edit organization / institution: the Blade sets these as inline styles. */
+.delete_button:disabled,
+.institute_poc_delete:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
