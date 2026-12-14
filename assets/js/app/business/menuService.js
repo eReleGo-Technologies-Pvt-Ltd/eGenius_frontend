@@ -38,6 +38,7 @@ export const menuUrlMap = {
   '/etpl/module': 'pages/developer/module.html',
   '/etpl/subject-activities': 'pages/configurations/subject-activities.html',
   '/etpl/academic-year-mapping': 'pages/configurations/academic-year-mapping.html',
+  '/etpl/institution-fee-type-mapping': 'pages/configurations/institution-fee-type-mapping.html',
   '/etpl/course-master': 'pages/configurations/course-master.html',
   '/etpl/template-subcategory': 'pages/templates/template-subcategory.html',
   '/etpl/message-sender-entity': 'pages/configurations/sender-entity.html',
