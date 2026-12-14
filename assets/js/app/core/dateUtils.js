@@ -19,6 +19,14 @@ export function toApiDate(displayDate) {
   return isRealDate ? `${year}-${month}-${day}` : null;
 }
 
+// The report pages show "Generated Time" as PHP date('d/m/Y H:i:s') (24-hour clock); the digits of the API date-time are shown as sent.
+export function formatDisplayDateTime24(isoDateTime) {
+  const match = ISO_DATE_TIME.exec(String(isoDateTime || ''));
+  if (!match) return String(isoDateTime || '');
+  const [, year, month, day, hours, minutes, seconds] = match;
+  return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
+}
+
 // The old Laravel lists show date-times as d/m/Y h:i:s A. The API sends yyyy-MM-ddTHH:mm:ss (any fraction or zone is ignored: the digits are shown as sent).
 const ISO_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})/;
 const HOURS_ON_CLOCK = 12;

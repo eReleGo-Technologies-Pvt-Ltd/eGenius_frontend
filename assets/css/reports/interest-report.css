@@ -1,0 +1,64 @@
+/* Result of Product And Module Reports (pages/reports/interest-report.html).
+   Copied from the <style> block of the Blade views Reports/otherProductReportData and otherModulesReportData; the inline
+   style="border-collapse:collapse;border:1px solid;" of the table and its cells is the #tblData rule at the end. */
+.btn{
+   border: none;
+   border-radius: 3px;
+   position: relative;
+   padding: 12px 30px;
+   margin: 10px 1px;
+   font-size: 12px;
+   font-weight: 400;
+   text-transform: capitalize;
+   letter-spacing: 0;
+   will-change: box-shadow,transform;
+   transition: box-shadow .2s cubic-bezier(.4,0,1,1),background-color .2s cubic-bezier(.4,0,.2,1);
+   cursor: pointer;
+}
+
+.btn-info {
+   color: #fff;
+   background-color: #3f51b5 !important;
+   border-color: #3f51b5 !important;
+   box-shadow: none !important;
+}
+
+/* The error popup's OK button (popup.js) is a Bootstrap .btn-danger; this page loads no Bootstrap, so it needs its colour here. */
+.btn-danger {
+   color: #fff;
+   background-color: #dc3545;
+}
+
+.table {
+   width: 100%;
+   max-width: 100%;
+   margin-bottom: 1rem;
+   font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
+   font-size: 12px;
+}
+
+.table th,
+.table td {
+   padding: 0.75rem;
+   vertical-align: top;
+   border-top: 1px solid #eceeef;
+}
+
+.table thead th {
+   vertical-align: bottom;
+}
+
+.mb-20{
+   margin-bottom:20px;
+}
+
+td, th{
+   border:1px solid #333;
+}
+
+#tblData,
+#tblData th,
+#tblData td {
+   border-collapse: collapse;
+   border: 1px solid;
+}

@@ -86,6 +86,11 @@ export function validateRequired(form) {
   return !firstInvalid;
 }
 
+// Parsley's reset(): removes the error classes and "This value is required." lines of every required field of the form.
+export function clearValidation(form) {
+  form.querySelectorAll('[required]').forEach((field) => markField(field, false));
+}
+
 // Like Parsley's triggerAfterFailure: once a field has failed, it is checked again while the user types / changes it / leaves it.
 export function clearInvalidOnInput(form) {
   ['input', 'change', 'focusout'].forEach((eventName) => form.addEventListener(eventName, (event) => {

@@ -128,6 +128,14 @@ export const ENDPOINTS = Object.freeze({
     PAYMENT_COLLECTION_SUMMARY: '/dashboard/etpl/payment-collection-summary',
   }),
 
+  // Reports (the sidebar group "Reports")
+  REPORT: Object.freeze({
+    INTERESTED_PRODUCTS: '/reports/etpl/interested-products',
+    INTERESTED_MODULES: '/reports/etpl/interested-modules',
+    MODULE_USAGE: '/reports/etpl/module-usage',
+    MODULE_USAGE_OF: (institutionId) => `/reports/etpl/module-usage/${institutionId}`,
+  }),
+
   // Certificates / Notifications
   CERTIFICATE_MAPPING: Object.freeze({
     BASE: '/institution-certificate-mappings/etpl',

@@ -20,6 +20,20 @@ export function normalizeEnvelope(body) {
   };
 }
 
+// Array params as repeated keys (key=a&key=b): how the Java server reads a List query parameter (OpenAPI form style, explode true).
+// Opt-in per call (httpClient option repeatArrayParams); the default serializer below joins an array with commas.
+export const repeatedArrayParamsSerializer = {
+  serialize: (params) => {
+    const query = new URLSearchParams();
+    Object.keys(params || {}).forEach((key) => {
+      const value = params[key];
+      if (value === undefined || value === null) return;
+      (Array.isArray(value) ? value : [value]).forEach((item) => query.append(key, item));
+    });
+    return query.toString();
+  },
+};
+
 const baseOptions = {
   baseURL: CONFIG.API_BASE_URL + CONFIG.API_VERSION,
   timeout: CONFIG.REQUEST_TIMEOUT_MS,
