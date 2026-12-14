@@ -10,6 +10,7 @@ import { createElement, h } from './dom.js';
 //     load: (query) => service.list(query),            // query = { page, size, search?, sort? }; resolves { content, totalElements, totalPages }
 //     renderRow: (item, serialNumber) => <tr>,
 //     searchPlaceholder: 'Role',
+//     pageSize: 25,                                    // optional first page size, one of 10, 25, 50, 100 (default 10)
 //   });
 //   table.reload();
 //
@@ -24,12 +25,13 @@ const MIN_VISIBLE_COLUMNS = 2;
 const HIDDEN_CLASS = 'dtr-hidden';
 const HEADER_CLASS = 'text-xs text-secondary font-weight-bolder opacity-8';
 
-export function createDataTable({ mount, columns, load, renderRow, searchPlaceholder = 'Search', emptyText = 'No data available in table', onError = () => {}, responsive = true }) {
-  const state = { page: 0, size: PAGE_SIZES[0], search: '', sort: null, totalElements: 0, totalPages: 0, requestId: 0 };
+export function createDataTable({ mount, columns, load, renderRow, searchPlaceholder = 'Search', emptyText = 'No data available in table', onError = () => {}, responsive = true, pageSize = PAGE_SIZES[0] }) {
+  const state = { page: 0, size: pageSize, search: '', sort: null, totalElements: 0, totalPages: 0, requestId: 0 };
 
   // ----- header, body, controls -----
   const sizeSelect = h('select', 'custom-select custom-select-sm form-control form-control-sm', { 'aria-label': 'Entries per page' },
     PAGE_SIZES.map((size) => createElement('option', '', String(size))));
+  sizeSelect.value = String(pageSize);
   const searchInput = h('input', 'form-control form-control-sm', { type: 'search', placeholder: searchPlaceholder, 'aria-label': 'Search' });
   const tableBody = createElement('tbody');
   const info = h('div', 'dataTables_info', { role: 'status', 'aria-live': 'polite' });

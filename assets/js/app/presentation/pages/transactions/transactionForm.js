@@ -1,0 +1,268 @@
+import { paymentReceivedService } from '../../../business/transactions/paymentReceivedService.js';
+import { poReceivedService } from '../../../business/transactions/poReceivedService.js';
+import { DATE_TIME_PICKER_FORMAT } from '../../../business/transactions/transactionDates.js';
+import { pageUrl } from '../../../core/config.js';
+import { allowOnlyDecimal, allowOnlyDigits, clearInvalidOnInput, setBusy, validateRequired } from '../../../core/formUtils.js';
+import { enhanceDatePickers, enhanceFileInputs, enhanceSelectPickers, setSelectPickerValue } from '../../components/formPlugins.js';
+import { popup } from '../../components/popup.js';
+import { reportError } from '../../components/reportError.js';
+
+// Forms shared by the view page (Blade: Transactions/viewTransaction) and the edit page (Transactions/editTransaction) of a PO received and a payment received.
+// The markup lives in the page's <template>s; this module fills it, wires the Blade's calculations and sends the update.
+
+export const TRANSACTIONS_PAGE = 'pages/transactions/transaction.html';
+export const ORGANIZATION_LIST_PAGE = 'pages/organization/organization.html';
+export const PAYMENT_RECEIVED_TYPE = 'paymentReceived';       // Laravel route /etpl/transaction-details/{id}/{type}: anything else is a PO received
+
+const UPDATED_FALLBACK = 'Data updated successfully!';        // Laravel: TransactionService::updatePaymentReceived / updateTransactionPOReceived
+const UPDATE_BUSY_LABEL = 'Updating...';
+const DATE_TIME_OPTIONS = { format: DATE_TIME_PICKER_FORMAT };
+const NEW_DUE_DATE_OPTIONS = { ...DATE_TIME_OPTIONS, selector: '.dueDate' };
+const PRODUCT_ERP = 'ERP';
+const PRODUCT_UPSELLING = 'UPSELLING';
+
+const field = (form, id) => form.querySelector(`#${id}`);
+const templateOf = (id) => document.getElementById(id).content;
+const ucwords = (value) => String(value || '').replace(/(^|\s)(\S)/g, (match, space, letter) => space + letter.toUpperCase());   // PHP ucwords
+
+// Blade: url('/etpl/transactions?id_organization=..&id_institution=..')
+export function transactionsPageUrl(organizationId, institutionId) {
+  const query = new URLSearchParams({ id_organization: organizationId || '', id_institution: institutionId || '' });
+  return `${pageUrl(TRANSACTIONS_PAGE)}?${query}`;
+}
+
+// Copies a page template into the card and returns the form inside it.
+export function mountForm(container, templateId, formId) {
+  container.replaceChildren(templateOf(templateId).cloneNode(true));
+  const form = field(container, formId);
+  clearInvalidOnInput(form);                                     // Parsley triggerAfterFailure: a failed field is checked again while typing
+  return form;
+}
+
+export function showTitle(container, organizationName, institutionName) {
+  field(container, 'transactionTitle').textContent = `${ucwords(organizationName)} | ${ucwords(institutionName)}`;
+}
+
+// The Cancel / Close link goes back to the Transactions page of the organization and institution.
+export function setBackLink(container, linkId, organizationId, institutionId) {
+  field(container, linkId).href = transactionsPageUrl(organizationId, institutionId);
+}
+
+// ----- Payment received -----
+export function fillPaymentForm(form, detail) {
+  form.elements.paymentReceivedId.value = detail.id;
+  form.elements.organizationId.value = detail.organizationId || '';
+  form.elements.institutionId.value = detail.institutionId || '';
+  form.elements.paid_date.value = detail.paidDate || '';
+  form.elements.amount.value = detail.amount ?? '';
+  form.elements.bank_narration.value = detail.bankNarration || '';
+  form.elements.payment_received_remarks.value = detail.remarks || '';
+  if (form.elements.tds) {                                                  // the view page has no TDS / Final Amount (Blade)
+    form.elements.tds.value = detail.tds ? String(detail.tds) : '';        // Laravel keeps no TDS as empty
+    form.elements.final_amount.value = detail.finalAmount ?? '';
+  }
+  enhanceSelectPickers(form);
+  setSelectPickerValue(form.elements.received_by, detail.receivedBy || '');
+  setSelectPickerValue(form.elements.payment_received_for, detail.paymentReceivedFor || '');
+  enhanceDatePickers(form, DATE_TIME_OPTIONS);
+}
+
+// Blade (edit page): Final Amount = Amount + TDS while typing; only digits and dots can be typed.
+export function wirePaymentForm(form) {
+  form.querySelectorAll('.allow_decimal').forEach(allowOnlyDecimal);
+  form.querySelectorAll('#amount, #tds').forEach((input) => input.addEventListener('input', () => {
+    form.elements.final_amount.value = paymentReceivedService.calculateFinalAmount(form.elements.amount.value, form.elements.tds.value);
+  }));
+}
+
+export function readPaymentValues(form) {
+  return {
+    paidDate: form.elements.paid_date.value,
+    amount: form.elements.amount.value,
+    tds: form.elements.tds ? form.elements.tds.value : '',
+    bankNarration: form.elements.bank_narration.value,
+    remarks: form.elements.payment_received_remarks.value,
+    receivedBy: form.elements.received_by.value,
+    paymentReceivedFor: form.elements.payment_received_for.value,
+  };
+}
+
+// Blade: #paymentReceivedForm submit -> success popup, then back to the Transactions page.
+export async function submitPaymentForm(form) {
+  if (!validateRequired(form)) return;
+  const submitButton = field(form, 'payment_received_submit');
+  setBusy(submitButton, true, UPDATE_BUSY_LABEL);
+  let result;
+  try {
+    result = await paymentReceivedService.update(form.elements.paymentReceivedId.value, readPaymentValues(form));
+  } catch (error) {
+    reportError(error);                                  // "already exists" (409) is a warning, like the Blade
+    return;
+  } finally {
+    setBusy(submitButton, false);                        // release the button now: the popup below waits for the user to press OK
+  }
+  await popup.success((result && result.message) || UPDATED_FALLBACK);
+  window.location.replace(transactionsPageUrl(form.elements.organizationId.value, form.elements.institutionId.value));
+}
+
+// ----- PO received -----
+const installmentRows = (form) => [...form.querySelectorAll('.installment_amount')].map((input) => input.closest('.row'));
+const rowField = (row, selector) => row.querySelector(selector);
+
+function setInstalmentNumber(row, number) {
+  const cell = row.firstElementChild;
+  cell.prepend(document.createTextNode(String(number)));
+  cell.querySelector('input[name="installment_number[]"]').value = String(number);
+}
+
+function addSavedInstalment(container, instalment) {
+  const row = templateOf('savedInstalmentTemplate').cloneNode(true).firstElementChild;
+  setInstalmentNumber(row, instalment.instalmentNo);
+  const amount = rowField(row, '.installment_amount');
+  const gst = rowField(row, '.gst');
+  const gross = rowField(row, '.gross_amount');
+  amount.id = `installment_amount_${instalment.instalmentNo}`;            // Blade ids
+  gst.id = `gst_${instalment.instalmentNo}`;
+  gross.id = `gross_amount_${instalment.instalmentNo}`;
+  amount.value = instalment.amount ?? '';
+  gst.value = instalment.gst ?? '';
+  gross.value = instalment.grossAmount ?? '';
+  rowField(row, 'input[name="dueDate[]"]').value = instalment.dueDate || '';
+  row.querySelectorAll('.allow_decimal').forEach(allowOnlyDecimal);
+  container.append(row);
+}
+
+function fillModules(select, detail) {
+  select.replaceChildren(...detail.moduleOptions.map((option) => {
+    const element = document.createElement('option');
+    element.value = option.id;
+    element.textContent = option.name;
+    element.selected = detail.moduleIds.includes(option.id);
+    return element;
+  }));
+}
+
+// Blade (toggleModuleSelectpicker): ERP has no modules (select disabled, not required, cleared); UPSELLING needs at least one.
+export function toggleModuleSelect(form) {
+  const module = field(form, 'module');
+  const product = field(form, 'product').value;
+  if (product === PRODUCT_ERP) {
+    module.disabled = true;
+    module.removeAttribute('required');
+    [...module.options].forEach((option) => { option.selected = false; });
+  } else if (product === PRODUCT_UPSELLING) {
+    module.disabled = false;
+    module.setAttribute('required', 'required');
+  }
+  enhanceSelectPickers(form);
+}
+
+// options.lockPoFor (edit page): only the saved PO For can be chosen (Blade disables the other option).
+export function fillPoForm(form, detail, { lockPoFor = false } = {}) {
+  field(form, 'poReceivedId').value = detail.id;
+  field(form, 'id_organization').value = detail.organizationId || '';
+  field(form, 'id_institute').value = detail.institutionId || '';
+  field(form, 'po_signed_date').value = detail.poDate || '';
+  field(form, 'po_effective_date').value = detail.poEffectiveDate || '';
+  field(form, 'net_contract_value').value = detail.netContractValue ?? '';
+  field(form, 'po_received_gst').value = detail.poReceivedGst ?? '';
+  field(form, 'total_contract_value').value = detail.totalContractValue ?? '';
+  field(form, 'no_of_instalment').value = detail.noOfInstalments ?? '';
+  fillModules(field(form, 'module'), detail);
+  if (lockPoFor) [...field(form, 'po_for').options].forEach((option) => { option.disabled = option.value !== detail.poFor; });
+  form.querySelectorAll('input[type="file"]').forEach((input) => input.setAttribute('data-default-file', detail.poAttachment || ''));
+  const container = field(form, 'payment_div');
+  if (detail.instalments.length) {
+    container.append(templateOf('installmentHeaderTemplate').cloneNode(true));
+    detail.instalments.forEach((instalment) => addSavedInstalment(container, instalment));
+  }
+  form.querySelectorAll('#net_contract_value, #po_received_gst, #total_contract_value').forEach(allowOnlyDecimal);
+  allowOnlyDigits(field(form, 'no_of_instalment'));
+  enhanceFileInputs(form);
+  enhanceSelectPickers(form);
+  setSelectPickerValue(field(form, 'product'), detail.product || '');
+  setSelectPickerValue(field(form, 'po_for'), detail.poFor || '');
+  toggleModuleSelect(form);
+  enhanceDatePickers(form, DATE_TIME_OPTIONS);
+}
+
+// Blade: the Update button works only while the installments (net amounts + GST) add up to the Total Contract Value.
+function refreshSubmitState(form) {
+  const rows = installmentRows(form).map((row) => ({ amount: rowField(row, '.installment_amount').value, gst: rowField(row, '.gst').value }));
+  field(form, 'po_submit').disabled = !poReceivedService.instalmentsMatchTotal(field(form, 'total_contract_value').value, rows);
+}
+
+// Blade: typing "No Of Installment" builds one empty row per installment (the old rows go) and blocks Update until the amounts add up.
+function rebuildInstalments(form, count) {
+  const container = field(form, 'payment_div');
+  const header = templateOf('installmentHeaderTemplate').cloneNode(true).firstElementChild;
+  header.id = 'installmentHeader';
+  header.hidden = !String(count).trim();
+  container.replaceChildren(header);
+  for (let number = 1; number <= Number(count); number += 1) {
+    const row = templateOf('newInstalmentTemplate').cloneNode(true).firstElementChild;
+    setInstalmentNumber(row, number);
+    row.querySelectorAll('.allow_decimal').forEach(allowOnlyDecimal);
+    container.append(row);
+  }
+  field(form, 'po_submit').disabled = true;
+  enhanceDatePickers(container, NEW_DUE_DATE_OPTIONS);
+}
+
+// Blade: Total = Net + GST while typing, a row's Gross = Net + GST, and the product decides whether modules apply.
+export function wirePoForm(form) {
+  form.addEventListener('input', (event) => {
+    const input = event.target;
+    if (input.matches('#net_contract_value, #po_received_gst')) {
+      field(form, 'total_contract_value').value = poReceivedService.calculateTotalContractValue(field(form, 'net_contract_value').value, field(form, 'po_received_gst').value);
+      refreshSubmitState(form);
+    } else if (input.matches('.noOfInstalment')) {
+      rebuildInstalments(form, input.value);
+    } else if (input.matches('.installment_amount, .gst')) {
+      const row = input.closest('.row');
+      rowField(row, '.gross_amount').value = poReceivedService.calculateGrossAmount(rowField(row, '.installment_amount').value, rowField(row, '.gst').value);
+      refreshSubmitState(form);
+    }
+  });
+  field(form, 'product').addEventListener('change', () => toggleModuleSelect(form));
+}
+
+export function readPoValues(form) {
+  return {
+    poDate: field(form, 'po_signed_date').value,
+    poEffectiveDate: field(form, 'po_effective_date').value,
+    product: field(form, 'product').value,
+    moduleIds: [...field(form, 'module').selectedOptions].map((option) => option.value),
+    poFor: field(form, 'po_for').value,
+    netContractValue: field(form, 'net_contract_value').value,
+    poReceivedGst: field(form, 'po_received_gst').value,
+    totalContractValue: field(form, 'total_contract_value').value,
+    noOfInstalments: field(form, 'no_of_instalment').value,
+    instalments: installmentRows(form).map((row) => ({
+      instalmentNo: rowField(row, 'input[name="installment_number[]"]').value,
+      amount: rowField(row, '.installment_amount').value,
+      gst: rowField(row, '.gst').value,
+      grossAmount: rowField(row, '.gross_amount').value,
+      dueDate: rowField(row, 'input[name="dueDate[]"]').value,
+    })),
+  };
+}
+
+// Blade: #poReceivedForm submit -> success popup, then back to the Transactions page. The file is the enabled MOU/PO Copy input (the view page also has a disabled copy).
+export async function submitPoForm(form) {
+  if (!validateRequired(form)) return;
+  const submitButton = field(form, 'po_submit');
+  const file = form.querySelector('input[type="file"]:not([disabled])').files[0] || null;
+  setBusy(submitButton, true, UPDATE_BUSY_LABEL);
+  let result;
+  try {
+    result = await poReceivedService.update(field(form, 'poReceivedId').value, readPoValues(form), file);
+  } catch (error) {
+    reportError(error);                                  // "already exists" (409) is a warning, like the Blade
+    return;
+  } finally {
+    setBusy(submitButton, false);                        // release the button now: the popup below waits for the user to press OK
+  }
+  await popup.success((result && result.message) || UPDATED_FALLBACK);
+  window.location.replace(transactionsPageUrl(field(form, 'id_organization').value, field(form, 'id_institute').value));
+}
