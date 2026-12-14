@@ -13,6 +13,7 @@ export const menuUrlMap = {
   '/etpl/organization': 'pages/organization/organization.html',
   '/etpl/transactions': 'pages/transactions/transaction.html',
   '/etpl/service-employee': 'pages/configurations/service-employee.html',
+  '/etpl/create-user': 'pages/configurations/create-user.html',
   '/etpl/service-role': 'pages/configurations/service-roles.html',
   '/etpl/service-module-permission': 'pages/configurations/service-module-permission.html',
   '/etpl/religion': 'pages/configurations/religion.html',

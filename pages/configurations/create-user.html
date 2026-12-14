@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Multitenant Egenius v2.0</title>
+    <link rel="icon" type="image/png" href="../../assets/img/egenius_logo.png">
+
+    <!-- Fonts and icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700|Noto+Sans:300,400,500,600,700,800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.3.67/css/materialdesignicons.min.css" integrity="sha512-nRzny9w0V2Y1/APe+iEhKAwGAc+K8QYCw4vJek3zXhdn92HtKt226zHs9id8eUq+uYJKaH2gPyuLcaG/dE5c7A==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Theme (same files as the Laravel dashboard) -->
+    <link rel="stylesheet" href="../../assets/vendor/css/corporate-ui-dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/app-theme.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/sweetalert2.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/datatables.css">
+
+    <!-- This project -->
+    <link rel="stylesheet" href="../../assets/css/sidebar.css">
+    <link rel="stylesheet" href="../../assets/css/layout.css">
+    <link rel="stylesheet" href="../../assets/css/parsley.css">
+
+    <!-- Plugins used by the Blade page: bootstrap-select, bootstrap-datetimepicker and jQuery UI autocomplete (same files as the Laravel layout) -->
+    <link rel="stylesheet" href="../../assets/vendor/css/bootstrap-select.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/bootstrap-datetimepicker.min.css">
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.11.1/themes/smoothness/jquery-ui.css">
+
+</head>
+<body class="bg-gray-100">
+    <aside id="sidebar" class="app-sidebar is-loading"></aside>
+
+    <main class="app-main position-relative max-height-vh-100 h-100">
+        <nav id="pageNavbar" data-page-title="Create Superadmin"></nav>
+        <div class="top-0 bg-cover z-index-n1 min-height-120 max-height-200 h-25 position-absolute w-100 start-0 end-0 page-banner"></div>
+        <div class="px-5 py-4 container-fluid">
+            <div class="row">
+                <div class="mx-auto col-lg-11 col-12">
+                    <div class="mt-4 card blur card-body">
+                        <h6 class="mb-3">Add Superadmin</h6>
+                        <form id="userFrom" novalidate>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="row">
+                                        <div class="col-12 col-lg-6 form-group">
+                                            <select class="form-control selectpicker" name="organization" id="organizationId" data-size="5" data-style="select-with-transition" title="Organization" data-live-search="true" required="required" data-container="body" data-header="Organization<span class='text-danger'>*</span>" data-parsley-errors-container=".organizationError">
+                                            </select>
+                                            <div class="organizationError"></div>
+                                        </div>
+
+                                        <div class="col-12 col-lg-6 form-group">
+                                            <select class="form-control selectpicker" name="id_institute" id="id_institute" data-size="5" data-style="select-with-transition" title="Default Institution" data-live-search="true" required="required" data-container="body" data-header="Default Institution<span class='text-danger'>*</span>" data-parsley-errors-container=".institutionError">
+                                            </select>
+                                            <div class="institutionError"></div>
+                                        </div>
+
+                                        <div class="form-floating form-group col-12 col-lg-4">
+                                            <input type="text" class="form-control" id="staffName" name="staffName" autocomplete="off" placeholder="" required>
+                                            <label for="staffName">First Name<span class="text-danger">*</span></label>
+                                        </div>
+
+                                        <div class="form-floating form-group col-12 col-lg-4">
+                                            <input type="text" class="form-control" id="staffMiddleName" name="staffMiddleName" autocomplete="off" placeholder="">
+                                            <label for="staffMiddleName">Middle Name</label>
+                                        </div>
+
+                                        <div class="form-floating form-group col-12 col-lg-4">
+                                            <input type="text" class="form-control" id="staffLastName" name="staffLastName" autocomplete="off" placeholder="">
+                                            <label for="staffLastName">Last Name</label>
+                                        </div>
+
+                                        <div class="form-floating form-group col-12 col-lg-4">
+                                            <input type="text" class="form-control datepicker" id="staffDob" name="staffDob" autocomplete="off" placeholder="" required>
+                                            <label for="staffDob">Date Of Birth<span class="text-danger">*</span></label>
+                                        </div>
+
+                                        <div class="form-floating form-group col-12 col-lg-4">
+                                            <input type="text" class="form-control datepicker" id="joiningDate" name="joiningDate" autocomplete="off" placeholder="" required>
+                                            <label for="joiningDate">Date Of Joining<span class="text-danger">*</span></label>
+                                        </div>
+
+                                        <div class="col-12 col-lg-4 form-group">
+                                            <select class="form-control selectpicker" name="gender" id="gender" data-style="select-with-transition" title="Gender" required="required" data-container="body" data-header="Gender<span class='text-danger'>*</span>" data-parsley-errors-container=".genderError">
+                                            </select>
+                                            <div class="genderError"></div>
+                                        </div>
+
+                                        <div class="form-floating form-group col-12 col-lg-4">
+                                            <input type="text" class="form-control" id="staffPhone" name="staffPhone" number="true" minlength="10" maxlength="10" autocomplete="off" placeholder="" required>
+                                            <label for="staffPhone">Phone<span class="text-danger">*</span></label>
+                                        </div>
+
+                                        <div class="form-floating form-group col-12 col-lg-4">
+                                            <input type="email" class="form-control" id="staffEmail" name="staffEmail" autocomplete="off" placeholder="" required>
+                                            <label for="staffEmail">Email ID<span class="text-danger">*</span></label>
+                                        </div>
+
+                                        <div class="form-floating form-group col-12 col-lg-4">
+                                            <input type="text" class="form-control" id="pincode" name="pincode" minLength="6" maxlength="6" number="true" autocomplete="off" placeholder="" required>
+                                            <label for="pincode">Pincode<span class="text-danger">*</span></label>
+                                        </div>
+
+                                        <div class="form-floating form-group col-12 col-lg-4">
+                                            <input type="text" class="form-control not-allowed" id="post_office" name="post_office" autocomplete="off" placeholder="" required>
+                                            <label for="post_office">Post Office<span class="text-danger">*</span></label>
+                                        </div>
+
+                                        <div class="form-floating form-group col-12 col-lg-4">
+                                            <input type="text" class="form-control not-allowed" id="taluk" name="taluk" autocomplete="off" placeholder="" required>
+                                            <label for="taluk">City/Taluk<span class="text-danger">*</span></label>
+                                        </div>
+
+                                        <div class="form-floating form-group col-12 col-lg-4">
+                                            <input type="text" class="form-control not-allowed" id="district" name="district" autocomplete="off" placeholder="" required>
+                                            <label for="district">District<span class="text-danger">*</span></label>
+                                        </div>
+
+                                        <input type="hidden" name="city" id="city">
+                                        <input type="hidden" name="state" id="state">
+                                        <input type="hidden" name="country" id="country" value="India">
+
+                                        <div class="form-floating form-group col-12 col-lg-12">
+                                            <textarea class="form-control input-address" rows="1" name="address" id="address" autocomplete="off" placeholder="" required></textarea>
+                                            <label for="address">Address<span class="text-danger">*</span></label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-3 d-flex justify-content-end">
+                                    <button type="submit" class="m-0 btn btn-outline-success" id="submit" name="submit">Submit</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 row">
+                <div class="mx-auto col-lg-11 col-12">
+                    <div class="card">
+                        <div class="card-header pb-0">
+                            <div class="row">
+                                <div class="col-12">
+                                    <h6 class="mb-0">Superadmin List</h6>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div id="superadminTable"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="../../assets/vendor/js/popper.min.js"></script>
+    <script src="../../assets/vendor/js/bootstrap.min.js"></script>
+    <script src="../../assets/vendor/js/sweetalert2.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.0/jquery-ui.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.14.0-beta2/js/bootstrap-select.min.js"></script>
+    <script src="../../assets/vendor/js/moment.min.js"></script>
+    <script src="../../assets/vendor/js/bootstrap-datetimepicker.min.js"></script>
+
+    <script type="module" src="../../assets/js/app/presentation/guards/authGuard.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/sidebar.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/navbar.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/userMenu.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/pages/configurations/createUserPage.js"></script>
+</body>
+</html>

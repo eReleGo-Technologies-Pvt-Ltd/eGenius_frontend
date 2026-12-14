@@ -98,6 +98,12 @@ export const ENDPOINTS = Object.freeze({
   }),
   INSTITUTION_COURSE: Object.freeze({ BASE: '/institution-courses/etpl' }),
   INSTITUTION_POC: Object.freeze({ BASE: '/institution-pocs/etpl' }),
+  INSTITUTION_USER: Object.freeze({
+    BASE: '/institution-users/etpl',
+    ORGANIZATIONS: '/institution-users/etpl/organizations',
+    INSTITUTES: '/institution-users/etpl/institutes',
+    GENDERS: '/institution-users/etpl/genders',
+  }),
   ORGANIZATION: Object.freeze({
     BASE: '/organizations/etpl',
     ADDRESS: (id) => `/organizations/etpl/${id}/address`,

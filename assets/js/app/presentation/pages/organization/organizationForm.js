@@ -3,6 +3,7 @@ import { allowOnlyCharacters, allowOnlyDigits, allowOnlyLetters } from '../../..
 import { formatDisplayDate } from '../../../core/dateUtils.js';
 import { ApiError } from '../../../core/errors.js';
 import { enableTooltip, enhanceAutocomplete, enhanceDatePickers, enhanceFileInputs, enhanceSelectPickers, setSelectPickerValue } from '../../components/formPlugins.js';
+import { createPostOfficeSearch, PINCODE_LENGTH } from '../../components/postOfficeSearch.js';
 import { createRepeater } from '../../components/repeater.js';
 
 // What the Add Organization and Edit Organization pages share (Blade: addOrganizationInstitution / editOrganizationInstitution).
@@ -26,7 +27,6 @@ export const ORGANIZATION_EDIT_PAGE = 'pages/organization/edit-organization.html
 export const organizationEditUrl = (id, institutionId = id) => `${ORGANIZATION_EDIT_PAGE}?id=${encodeURIComponent(id)}&instId=${encodeURIComponent(institutionId)}`;
 
 const POC_LEVEL_COUNT = 3;
-const PINCODE_LENGTH = 6;                                  // Swagger: GET /v1/pincodes/{pincode} needs the whole 6-digit pincode
 const MANAGEMENT_ACTIONS_CLASS = 'col-12 col-lg-1';        // the Blade keeps this column class on added rows
 const LOGIN_BACKGROUND_TEMPLATE = 'login1';                // "Login Template1" shows the two background file inputs
 export const NAME_CHARACTER = /[a-zA-Z ,.'()]/;                   // Blade: .input keypress regex ^[a-zA-Z ,.'-()]+$ (the ' - ( range is ' and ( , so no hyphen)
@@ -74,11 +74,7 @@ const designationSearch = async (term) => (await organizationService.designation
 export const wireDesignationAutocomplete = (input) => enhanceAutocomplete(input, { search: designationSearch, onSelect: () => {} });
 
 // ----- Pincode (Blade: /etpl/pincode-address): the suggestions are the post offices of the pincode; choosing one fills the address fields -----
-export async function searchPostOffices(term) {
-  if (term.length !== PINCODE_LENGTH) return [];
-  const addresses = await organizationService.pincodeAddresses(term);
-  return addresses.map((address) => ({ label: address.postOffice, value: address.pincode || term, address }));
-}
+export const searchPostOffices = createPostOfficeSearch((pincode) => organizationService.pincodeAddresses(pincode));
 
 // address = PincodeAddress { postOffice, city, taluk, district, state, pincode }. onlyEmpty: keep what the user already typed in the visible fields.
 function fillAddress(form, address, { onlyEmpty = false } = {}) {
