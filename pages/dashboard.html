@@ -3,28 +3,540 @@
 <head>
     <meta charset="UTF-8">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Dashboard</title>
+    <link rel="icon" type="image/png" href="../assets/img/egenius_logo.png">
+
+    <!-- Fonts and icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700|Noto+Sans:300,400,500,600,700,800&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.3.67/css/materialdesignicons.min.css" integrity="sha512-nRzny9w0V2Y1/APe+iEhKAwGAc+K8QYCw4vJek3zXhdn92HtKt226zHs9id8eUq+uYJKaH2gPyuLcaG/dE5c7A==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-    <link rel="stylesheet" href="../assets/css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Theme (same files as the Laravel dashboard) -->
+    <link rel="stylesheet" href="../assets/vendor/css/corporate-ui-dashboard.css">
+    <link rel="stylesheet" href="../assets/css/app-theme.css">
+    <link rel="stylesheet" href="../assets/vendor/css/sweetalert2.min.css">
+
+    <!-- This project -->
     <link rel="stylesheet" href="../assets/css/sidebar.css">
     <link rel="stylesheet" href="../assets/css/layout.css">
     <link rel="stylesheet" href="../assets/css/parsley.css">
+
+    <!-- Plugin used by the Blade page: bootstrap-datetimepicker (month picker) -->
+    <link rel="stylesheet" href="../assets/vendor/css/bootstrap-datetimepicker.min.css">
 </head>
-<body>
+<body class="bg-gray-100">
     <aside id="sidebar" class="app-sidebar is-loading"></aside>
 
-    <main class="app-main">
-        <header class="topbar">
-            <span><strong data-bind="user-name"></strong> <small data-bind="user-role"></small></span>
-            <button type="button" class="btn-dark" data-action="logout">Logout</button>
-        </header>
-        <div id="pageMessage" class="alert" role="alert" hidden></div>
+    <main class="app-main position-relative max-height-vh-100 h-100">
+        <nav id="pageNavbar" data-page-title="Dashboard"></nav>
+        <div class="top-0 bg-cover z-index-n1 min-height-120 max-height-200 h-25 position-absolute w-100 start-0 end-0 page-banner"></div>
+        <div class="px-5 py-4 container-fluid" id="dashboardContent">
+        </div>
     </main>
+
+    <!-- Developer role: the Blade's dashboard.blade.php -->
+    <template id="developerDashboardTemplate">
+        <div class="mt-6 row">
+            Developer Dashboard
+        </div>
+    </template>
+
+    <!-- Every other role: the Blade's serviceDashboard.blade.php (the parts that have an API) -->
+    <template id="serviceDashboardTemplate">
+                <!-- Active institution block -->
+                <div class="mt-6 row">
+                    <div class="col-lg-3 col-sm-12">
+                        <div class="mb-4 card blur rounded-2">
+                            <a class="text-secondary" href="organization/organization.html?view=activeInstitution">
+                                <div class="p-4 card-body">
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                <i class="mdi mdi-bank card-icon"></i>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6 text-end mt-2">
+                                            <span class="border badge border-radius-lg border-success opacity-7 text-success bg-success">Active</span>
+                                        </div>
+                                    </div>
+                                    <p class="mb-1 text-sm font-weight-semibold">Active Institution</p>
+                                    <h3 class="mb-0 font-weight-bold" id="totalActiveInstitution">
+                                        <div class="spinner-grow" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </h3>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-sm-12">
+                        <div class="mb-4 card blur rounded-2">
+                            <a class="text-secondary">
+                                <div class="p-4 card-body">
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                <i class="mdi mdi-currency-inr card-icon"></i>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6 text-end mt-2">
+                                            <span class="border badge border-radius-lg border-success opacity-7 text-success bg-success">Active</span>
+                                        </div>
+                                    </div>
+                                    <p class="mb-1 text-sm font-weight-semibold">Total PO Amount</p>
+                                    <h3 class="mb-0 font-weight-bold counter" id="totalPoReceivedAmount">
+                                        <div class="spinner-grow" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </h3>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-sm-12">
+                        <div class="mb-4 card blur rounded-2">
+                            <a class="text-secondary">
+                                <div class="p-4 card-body">
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                <i class="mdi mdi-currency-inr card-icon"></i>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6 text-end mt-2">
+                                            <span class="border badge border-radius-lg border-success opacity-7 text-success bg-success">Active</span>
+                                        </div>
+                                    </div>
+                                    <p class="mb-1 text-sm font-weight-semibold">Total Received Amount</p>
+                                    <h3 class="mb-0 font-weight-bold counter" id="totalPaymentReceivedAmount">
+                                        <div class="spinner-grow" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </h3>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-sm-12">
+                        <div class="mb-4 card blur rounded-2">
+                            <a class="text-secondary">
+                                <div class="p-4 card-body">
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                <i class="mdi mdi-currency-inr card-icon"></i>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6 text-end mt-2">
+                                            <span class="border badge border-radius-lg border-success opacity-7 text-success bg-success">Active</span>
+                                        </div>
+                                    </div>
+                                    <p class="mb-1 text-sm font-weight-semibold">Total Pending Amount</p>
+                                    <h3 class="mb-0 font-weight-bold counter" id="totalPendingAmount">
+                                        <div class="spinner-grow" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </h3>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inactive institution block -->
+                <div class="mt-2 row">
+                    <div class="col-lg-3 col-sm-12">
+                        <div class="mb-4 card blur rounded-2">
+                            <a class="text-secondary" href="organization/organization.html?view=inActiveOrganization">
+                                <div class="p-4 card-body">
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                <i class="mdi mdi-bank-off card-icon"></i>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6 text-end mt-2">
+                                            <span class="border badge border-radius-lg border-danger opacity-7 text-danger bg-danger">Inactive</span>
+                                        </div>
+                                    </div>
+                                    <p class="mb-1 text-sm font-weight-semibold">Inactive Institution</p>
+                                    <h3 class="mb-0 font-weight-bold counter" id="totalInActiveInstitution">
+                                        <div class="spinner-grow" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </h3>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-sm-12">
+                        <div class="mb-4 card blur rounded-2">
+                            <a class="text-secondary">
+                                <div class="p-4 card-body">
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                <i class="mdi mdi-currency-inr card-icon"></i>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6 text-end mt-2">
+                                            <span class="border badge border-radius-lg border-danger opacity-7 text-danger bg-danger">Inactive</span>
+                                        </div>
+                                    </div>
+                                    <p class="mb-1 text-sm font-weight-semibold">Total PO Amount</p>
+                                    <h3 class="mb-0 font-weight-bold counter" id="inactiveTotalPoReceivedAmount">
+                                        <div class="spinner-grow" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </h3>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-sm-12">
+                        <div class="mb-4 card blur rounded-2">
+                            <a class="text-secondary">
+                                <div class="p-4 card-body">
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                <i class="mdi mdi-currency-inr card-icon"></i>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6 text-end mt-2">
+                                            <span class="border badge border-radius-lg border-danger opacity-7 text-danger bg-danger">Inactive</span>
+                                        </div>
+                                    </div>
+                                    <p class="mb-1 text-sm font-weight-semibold">Total Received Amount</p>
+                                    <h3 class="mb-0 font-weight-bold counter" id="inactiveTotalPaymentReceivedAmount">
+                                        <div class="spinner-grow" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </h3>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-sm-12">
+                        <div class="mb-4 card blur rounded-2">
+                            <a class="text-secondary">
+                                <div class="p-4 card-body">
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                <i class="mdi mdi-currency-inr card-icon"></i>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6 text-end mt-2">
+                                            <span class="border badge border-radius-lg border-danger opacity-7 text-danger bg-danger">Inactive</span>
+                                        </div>
+                                    </div>
+                                    <p class="mb-1 text-sm font-weight-semibold">Total Pending Amount</p>
+                                    <h3 class="mb-0 font-weight-bold counter" id="inactiveTotalPendingAmount">
+                                        <div class="spinner-grow" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </h3>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PO received block -->
+                <h6 class="text-dark">PO Received</h6>
+                <div class="mt-4 row">
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                    <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-finance text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">This Month</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="thisMonthTotalInstitutionsOfPOReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Invoice Value</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="thisMonthInvoiceValueOfPOReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                    <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-chart-timeline-variant text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">Last Month</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="lastMonthTotalInstitutionsOfPOReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Invoice Value</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="lastMonthInvoiceValueOfPOReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                    <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-chart-box text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">This Financial Year</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="financialYearTotalInstitutionsOfPOReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Invoice Value</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="financialYearInvoiceValueOfPOReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                    <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-chart-line-variant text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">Overall</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-12 col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="totalInstitutionsOfPOReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-12 col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Invoice Value</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="totalInvoiceValueOfPOReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Collection overview block -->
+                <h6 class="text-dark" id="collectionOverviewHeading">Collection Overview</h6>
+                <div class="mt-4 row">
+                    <div class="form-floating form-group col-12 col-lg-3">
+                        <input type="text" class="form-control" id="monthYearPicker" name="monthYearPicker" placeholder="" autocomplete="off">
+                        <label for="po_effective_date">Select Month & Year</label>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary" id="collectionDetailsLink">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                    <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-finance text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">Collection</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="totalInstitutionsOfPaymentCollection">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Amount</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="totalAmountOfPaymentCollection">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary" id="renewalDetailsLink">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                    <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-chart-timeline-variant text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">Renewal</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="totalInstitutionsOfPaymentRenewal">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Amount</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="totalAmountOfPaymentRenewal">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary" id="consolidatedDetailsLink">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                    <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-chart-line-variant text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">Consolidated</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="totalInstitutionsOfPaymentConsolidated">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Amount</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="totalAmountOfPaymentConsolidated">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <a class="javascript:void(0)">
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <div class="chart">
+                                        <canvas id="payment-collection-pie-chart" class="chart-canvas" height="138"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+    </template>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="../assets/vendor/js/popper.min.js"></script>
+    <script src="../assets/vendor/js/bootstrap.min.js"></script>
+    <script src="../assets/vendor/js/sweetalert2.min.js"></script>
+    <script src="../assets/vendor/js/moment.min.js"></script>
+    <script src="../assets/vendor/js/bootstrap-datetimepicker.min.js"></script>
+    <script src="../assets/vendor/js/chartjs.min.js"></script>
 
     <script type="module" src="../assets/js/app/presentation/guards/authGuard.js"></script>
     <script type="module" src="../assets/js/app/presentation/components/sidebar.js"></script>
+    <script type="module" src="../assets/js/app/presentation/components/navbar.js"></script>
     <script type="module" src="../assets/js/app/presentation/components/userMenu.js"></script>
+    <script type="module" src="../assets/js/app/presentation/pages/dashboard/dashboardPage.js"></script>
 </body>
 </html>

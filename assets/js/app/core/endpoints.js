@@ -106,6 +106,13 @@ export const ENDPOINTS = Object.freeze({
   PO_RECEIVED: Object.freeze({ BASE: '/po-received/etpl' }),
   TRANSACTION: Object.freeze({ LEDGER: '/public/etpl/institution-ledger' }),
 
+  // Dashboard (the ETPL dashboard cards)
+  DASHBOARD: Object.freeze({
+    INSTITUTION_SUMMARY: '/dashboard/etpl/institution-summary',
+    PO_RECEIVED_SUMMARY: '/dashboard/etpl/po-received-summary',
+    PAYMENT_COLLECTION_SUMMARY: '/dashboard/etpl/payment-collection-summary',
+  }),
+
   // Certificates / Notifications
   CERTIFICATE_MAPPING: Object.freeze({
     BASE: '/institution-certificate-mappings/etpl',
