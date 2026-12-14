@@ -11,6 +11,7 @@ const MENU_SOURCE_STATIC = 'static';
 export const menuUrlMap = {
   '/etpl/dashboard': 'pages/dashboard.html',
   '/etpl/organization': 'pages/organization/organization.html',
+  '/etpl/transactions': 'pages/transactions/transaction.html',
   '/etpl/service-employee': 'pages/configurations/service-employee.html',
   '/etpl/service-role': 'pages/configurations/service-roles.html',
   '/etpl/service-module-permission': 'pages/configurations/service-module-permission.html',

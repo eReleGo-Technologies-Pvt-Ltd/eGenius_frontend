@@ -25,6 +25,14 @@ export function allowOnlyDigits(input) {
   });
 }
 
+// Same input rule as the old Laravel forms (.allow_decimal): only digits and dots can be typed or pasted.
+export function allowOnlyDecimal(input) {
+  input.addEventListener('input', () => {
+    const cleaned = input.value.replace(/[^0-9.]/g, '');
+    if (cleaned !== input.value) input.value = cleaned;
+  });
+}
+
 // Same input rule as the Blade's keypress filters with a regex (Organization name / address): only characters matching `allowedCharacter` can be
 // typed or pasted, and the text cannot start with a space.
 export function allowOnlyCharacters(input, allowedCharacter) {

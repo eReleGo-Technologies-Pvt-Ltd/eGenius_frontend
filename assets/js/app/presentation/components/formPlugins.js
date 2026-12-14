@@ -5,9 +5,10 @@ const DATE_PICKER_OPTIONS = { format: 'DD/MM/YYYY', widgetPositioning: { horizon
 
 const jquery = () => window.jQuery || null;
 
-export function enhanceDatePickers(container) {
+// options (optional): { format } replaces the date format (a page with date-time pickers), { selector } the inputs to start (default '.datepicker').
+export function enhanceDatePickers(container, { format = DATE_PICKER_OPTIONS.format, selector = '.datepicker' } = {}) {
   const $ = jquery();
-  if ($ && $.fn.datetimepicker) $(container).find('.datepicker').datetimepicker(DATE_PICKER_OPTIONS);
+  if ($ && $.fn.datetimepicker) $(container).find(selector).datetimepicker({ ...DATE_PICKER_OPTIONS, format });
 }
 
 // Subject search box of the Blade (jQuery UI autocomplete, 2 characters before it searches).

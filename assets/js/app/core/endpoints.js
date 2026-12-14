@@ -101,6 +101,11 @@ export const ENDPOINTS = Object.freeze({
   ORGANIZATION_MANAGEMENT: Object.freeze({ BASE: '/organization-managements/etpl' }),
   PINCODE: Object.freeze({ BY_CODE: (pincode) => `/pincodes/${encodeURIComponent(pincode)}` }),
 
+  // Transactions (reached from the Organization list)
+  PAYMENT_RECEIVED: Object.freeze({ BASE: '/payments-received/etpl' }),
+  PO_RECEIVED: Object.freeze({ BASE: '/po-received/etpl' }),
+  TRANSACTION: Object.freeze({ LEDGER: '/public/etpl/institution-ledger' }),
+
   // Certificates / Notifications
   CERTIFICATE_MAPPING: Object.freeze({
     BASE: '/institution-certificate-mappings/etpl',

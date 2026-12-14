@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Multitenant Egenius v2.0</title>
+    <link rel="icon" type="image/png" href="../../assets/img/egenius_logo.png">
+
+    <!-- Fonts and icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700|Noto+Sans:300,400,500,600,700,800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.3.67/css/materialdesignicons.min.css" integrity="sha512-nRzny9w0V2Y1/APe+iEhKAwGAc+K8QYCw4vJek3zXhdn92HtKt226zHs9id8eUq+uYJKaH2gPyuLcaG/dE5c7A==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Theme (same files as the Laravel dashboard) -->
+    <link rel="stylesheet" href="../../assets/vendor/css/corporate-ui-dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/app-theme.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/sweetalert2.min.css">
+
+    <!-- This project -->
+    <link rel="stylesheet" href="../../assets/css/sidebar.css">
+    <link rel="stylesheet" href="../../assets/css/layout.css">
+    <link rel="stylesheet" href="../../assets/css/parsley.css">
+
+    <!-- Plugins used by the Blade page: bootstrap-select, bootstrap-datetimepicker and Dropify (same files as the Laravel layout) -->
+    <link rel="stylesheet" href="../../assets/vendor/css/bootstrap-select.css">
+    <link rel="stylesheet" href="../../assets/vendor/css/bootstrap-datetimepicker.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/css/dropify.css" integrity="sha512-In/+MILhf6UMDJU4ZhDL0R0fEpsp4D3Le23m6+ujDWXwl3whwpucJG1PEmI3B07nyJx+875ccs+yX2CqQJUxUw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+</head>
+<body class="bg-gray-100">
+    <aside id="sidebar" class="app-sidebar is-loading"></aside>
+
+    <main class="app-main position-relative max-height-vh-100 h-100">
+        <nav id="pageNavbar" data-page-title="Transactions"></nav>
+        <div class="top-0 bg-cover z-index-n1 min-height-120 max-height-200 h-25 position-absolute w-100 start-0 end-0 page-banner"></div>
+        <div class="px-5 py-4 container-fluid">
+            <div class="row">
+                <div class="mx-auto col-lg-11 col-12">
+                    <!-- The PO received / payment received form is copied in here from the templates below (script) -->
+                    <div class="mt-6 card blur card-body" id="transactionContent"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Payment received (Blade: Transactions/editTransaction, type paymentReceived) -->
+    <template id="paymentReceivedTemplate">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="alert alert-info text-sm text-dark text-center" role="alert">
+                    <span class="font-weight-semibold" id="transactionTitle"></span>
+                </div>
+            </div>
+        </div>
+        <h6 class="mb-3 font-body text-center">Payment Received</h6>
+        <div class="row" id="payment_received">
+            <div class="col-lg-12">
+                <form method="POST" id="paymentReceivedForm" enctype="multipart/form-data" novalidate>
+                    <input type="hidden" name="paymentReceivedId" id="paymentReceivedId">
+                    <input type="hidden" name="organizationId" id="organizationId">
+                    <input type="hidden" name="institutionId" id="institutionId">
+                    <div class="row">
+                        <div class="form-floating form-group col-12 col-lg-3">
+                            <input type="text" class="form-control datepicker" id="paid_date" name="paid_date" placeholder="" autocomplete="off" required>
+                            <label for="paid_date">Date<span class="text-danger">*</span></label>
+                        </div>
+
+                        <div class="col-12 col-lg-3 form-group">
+                            <select class="form-control selectpicker" name="received_by" id="received_by" data-style="select-with-transition" title="Received By" required="required" data-container="body" data-header="Received By<span class='text-danger'>*</span>" data-parsley-errors-container=".receivedByError">
+                                <option value="SERVICE">SERVICE</option>
+                                <option value="SALES">SALES</option>
+                            </select>
+                            <div class="receivedByError"></div>
+                        </div>
+
+                        <div class="col-12 col-lg-3 form-group">
+                            <select class="form-control selectpicker" name="payment_received_for" id="payment_received_for" data-style="select-with-transition" title="Payment Received For" required="required" data-container="body" data-header="Payment Received For<span class='text-danger'>*</span>" data-parsley-errors-container=".paymentReceivedForError">
+                                <option value="COLLECTION">COLLECTION</option>
+                                <option value="RENEWAL">SALES</option>
+                            </select>
+                            <div class="paymentReceivedForError"></div>
+                        </div>
+
+                        <div class="form-floating form-group col-12 col-lg-3">
+                            <input type="text" class="form-control allow_decimal" id="amount" name="amount" placeholder="" autocomplete="off" required>
+                            <label for="amount">Amount<span class="text-danger">*</span></label>
+                        </div>
+
+                        <div class="form-floating form-group col-12 col-lg-3">
+                            <input type="text" class="form-control allow_decimal" id="tds" name="tds" placeholder="" autocomplete="off">
+                            <label for="tds">TDS</label>
+                        </div>
+
+                        <div class="form-floating form-group col-12 col-lg-3">
+                            <input type="text" class="form-control not-allowed allow_decimal" id="final_amount" name="final_amount" placeholder="" autocomplete="off" readonly>
+                            <label for="final_amount">Final Amount</label>
+                        </div>
+
+                        <div class="form-floating form-group col-12 col-lg-12">
+                            <input type="text" class="form-control" id="bank_narration" name="bank_narration" placeholder="" autocomplete="off" required>
+                            <label for="bank_narration">Bank Narration<span class="text-danger">*</span></label>
+                        </div>
+
+                        <div class="form-floating form-group col-12 col-lg-12">
+                            <input type="text" class="form-control" id="payment_received_remarks" name="payment_received_remarks" placeholder="" autocomplete="off" required>
+                            <label for="payment_received_remarks">Remarks<span class="text-danger">*</span></label>
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <a href="#" class="m-0 btn btn-outline-warning" role="button" id="cancelLink">Cancel</a>
+                            <button type="submit" class="m-0 btn btn-outline-success ms-2" id="payment_received_submit" name="submit">Update</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </template>
+
+    <!-- PO received (Blade: Transactions/editTransaction, type poReceived) -->
+    <template id="poReceivedTemplate">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="alert alert-info text-sm text-dark text-center" role="alert">
+                    <span class="font-weight-semibold" id="transactionTitle"></span>
+                </div>
+            </div>
+        </div>
+        <h6 class="mb-3 font-body text-center">PO Received</h6>
+        <div class="row" id="po_received">
+            <div class="col-lg-12">
+                <form method="POST" id="poReceivedForm" enctype="multipart/form-data" novalidate>
+                    <div class="row">
+                        <input type="hidden" name="poReceivedId" id="poReceivedId">
+                        <input type="hidden" name="id_organization" id="id_organization">
+                        <input type="hidden" name="id_institute" id="id_institute">
+
+                        <div class="form-floating form-group col-12 col-lg-4">
+                            <input type="text" class="form-control datepicker" id="po_signed_date" name="po_signed_date" placeholder="" autocomplete="off" required>
+                            <label for="po_signed_date">PO Date<span class="text-danger">*</span></label>
+                        </div>
+
+                        <div class="form-floating form-group col-12 col-lg-4">
+                            <input type="text" class="form-control datepicker" id="po_effective_date" name="po_effective_date" placeholder="" autocomplete="off" required>
+                            <label for="po_effective_date">PO Effective Date<span class="text-danger">*</span></label>
+                        </div>
+
+                        <div class="col-12 col-lg-4 form-group">
+                            <select class="form-control selectpicker" name="product" id="product" data-style="select-with-transition" title="Product" required="required" data-container="body" data-header="Product<span class='text-danger'>*</span>" data-parsley-errors-container=".productError">
+                                <option value="ERP">ERP</option>
+                                <option value="UPSELLING">UPSELLING</option>
+                            </select>
+                            <div class="productError"></div>
+                        </div>
+
+                        <div class="col-12 col-lg-4 form-group">
+                            <select class="form-control selectpicker" name="module[]" id="module" data-size="5" data-style="select-with-transition" title="Module" data-live-search="true" data-selected-text-format="count > 2" multiple required="required" data-container="body" data-actions-box="true" data-header="Module<span class='text-danger'>*</span>" data-parsley-errors-container=".moduleError"></select>
+                            <div class="moduleError"></div>
+                        </div>
+
+                        <div class="col-12 col-lg-4 form-group">
+                            <select class="form-control selectpicker" name="po_for" id="po_for" data-style="select-with-transition" title="PO For" required="required" data-container="body" data-header="PO For<span class='text-danger'>*</span>" data-parsley-errors-container=".poForError">
+                                <option value="NEW">NEW</option>
+                                <option value="RENEWAL">RENEWAL</option>
+                            </select>
+                            <div class="poForError"></div>
+                        </div>
+
+                        <div class="form-floating form-group col-12 col-lg-4">
+                            <input type="text" class="form-control allow_decimal" id="net_contract_value" name="net_contract_value" placeholder="" autocomplete="off" required>
+                            <label for="contract_period">Net Contract Value<span class="text-danger">*</span></label>
+                        </div>
+
+                        <div class="form-floating form-group col-12 col-lg-4">
+                            <input type="text" class="form-control allow_decimal" id="po_received_gst" name="po_received_gst" placeholder="" autocomplete="off" required>
+                            <label for="po_received_gst">GST<span class="text-danger">*</span></label>
+                        </div>
+
+                        <div class="form-floating form-group col-12 col-lg-4">
+                            <input type="text" class="form-control not-allowed allow_decimal" id="total_contract_value" name="total_contract_value" placeholder="" autocomplete="off" required>
+                            <label for="total_contract_value">Total Contract Value<span class="text-danger">*</span></label>
+                        </div>
+
+                        <div class="form-floating form-group col-12 col-lg-4">
+                            <input type="text" class="form-control noOfInstalment" id="no_of_instalment" name="no_of_instalment" placeholder="" autocomplete="off" required>
+                            <label for="no_of_instalment">No Of Installment<span class="text-danger">*</span></label>
+                        </div>
+
+                        <div class="col-12 col-lg-12 form-group">
+                            <label class="control-label">MOU/PO Copy</label>
+                            <input type="file" class="po_attachment" data-height="100" name="po_attachment" id="customFile" data-allowed-file-extensions="png jpg jpeg pdf docx doc" data-default-file="" data-parsley-errors-container=".poAttachmentError">
+                            <div class="poAttachmentError"></div>
+                        </div>
+
+                        <div class="col-12 col-lg-12">
+                            <div class="row">
+                                <div id="payment_div"></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 mb-0 d-flex justify-content-end">
+                            <a href="#" class="m-0 btn btn-outline-warning" role="button" id="cancelLink">Cancel</a>
+                            <button type="submit" class="m-0 btn btn-outline-success ms-2" id="po_submit" name="submit">Update</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </template>
+
+    <!-- Installments (Blade: the rows of #payment_div) -->
+    <template id="installmentHeaderTemplate">
+        <div class="row">
+            <div class="col-12 col-lg-2 p-3"><span class="font-weight-semibold text-sm bs-gray-700">Installments</span></div>
+        </div>
+    </template>
+
+    <!-- A saved installment (the Blade's @foreach rows) -->
+    <template id="savedInstalmentTemplate">
+        <div class="row">
+            <div class="col-12 col-lg-1 font-body my-4 text-center">
+                <input type="hidden" name="installment_number[]">
+            </div>
+
+            <div class="form-floating form-group col-12 col-lg-3">
+                <input type="text" class="form-control allow_decimal installment_amount" name="installment_amount[]" placeholder="" autocomplete="off" required>
+                <label for="installment_amount">Net Amount<span class="text-danger">*</span></label>
+            </div>
+
+            <div class="form-floating form-group col-12 col-lg-2">
+                <input type="text" class="form-control allow_decimal gst" name="gst[]" placeholder="" autocomplete="off" required>
+                <label for="contract_period">GST<span class="text-danger">*</span></label>
+            </div>
+
+            <div class="form-floating form-group col-12 col-lg-3">
+                <input type="text" class="form-control allow_decimal not-allowed gross_amount" name="gross_amount[]" placeholder="" autocomplete="off" required>
+                <label for="contract_period">Gross Amount<span class="text-danger">*</span></label>
+            </div>
+
+            <div class="form-floating form-group col-12 col-lg-3">
+                <input type="text" class="form-control datepicker" id="dueDate" name="dueDate[]" placeholder="" autocomplete="off" required>
+                <label for="po_effective_date">Due Date<span class="text-danger">*</span></label>
+            </div>
+        </div>
+    </template>
+
+    <!-- An installment built when "No Of Installment" is typed (Blade: the html += rows of the keyup handler) -->
+    <template id="newInstalmentTemplate">
+        <div class="row">
+            <div class="col-12 col-lg-1 font-body my-4 text-center">
+                <input type="hidden" name="installment_number[]">
+            </div>
+
+            <div class="form-floating form-group col-12 col-lg-3">
+                <input type="text" class="form-control installment_amount allow_decimal" id="installment_amount" name="installment_amount[]" placeholder="" autocomplete="off" required>
+                <label for="installment_amount">Net Amount<span class="text-danger">*</span></label>
+            </div>
+
+            <div class="form-floating form-group col-12 col-lg-2">
+                <input type="text" class="form-control gst allow_decimal" id="gst" name="gst[]" placeholder="" autocomplete="off" required>
+                <label for="contract_period">GST<span class="text-danger">*</span></label>
+            </div>
+
+            <div class="form-floating form-group col-12 col-lg-3">
+                <input type="text" class="form-control not-allowed gross_amount allow_decimal" id="gross_amount" name="gross_amount[]" placeholder="" autocomplete="off" required>
+                <label for="contract_period">Gross Amount<span class="text-danger">*</span></label>
+            </div>
+
+            <div class="form-floating form-group col-12 col-lg-3">
+                <input type="text" class="form-control dueDate" id="dueDate" name="dueDate[]" placeholder="" autocomplete="off" required>
+                <label for="dueDate">Due Date<span class="text-danger">*</span></label>
+            </div>
+        </div>
+    </template>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="../../assets/vendor/js/popper.min.js"></script>
+    <script src="../../assets/vendor/js/bootstrap.min.js"></script>
+    <script src="../../assets/vendor/js/sweetalert2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.14.0-beta2/js/bootstrap-select.min.js"></script>
+    <script src="../../assets/vendor/js/moment.min.js"></script>
+    <script src="../../assets/vendor/js/bootstrap-datetimepicker.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js" integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <script type="module" src="../../assets/js/app/presentation/guards/authGuard.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/sidebar.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/navbar.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/components/userMenu.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/pages/transactions/editTransactionPage.js"></script>
+</body>
+</html>

@@ -1,9 +1,11 @@
 import { organizationListService } from '../../../business/organization/organizationListService.js';
+import { ledgerPageUrl } from '../../../business/transactions/transactionService.js';
 import { pageUrl } from '../../../core/config.js';
 import { capitalizeWords } from '../../../core/textUtils.js';
 import { iconLink } from '../../components/actionIcons.js';
 import { createDataTable } from '../../components/dataTable.js';
 import { createElement, h } from '../../components/dom.js';
+import { enableLedgerSearch } from '../../components/ledgerSearch.js';
 import { reportError } from '../../components/reportError.js';
 
 const EDIT_PAGE = 'pages/organization/edit-organization.html';
@@ -92,6 +94,7 @@ const isInstitutionRow = (row) => row.type !== ORGANIZATION_ROW_TYPE && Boolean(
 function actionCell(row) {
   const cell = h('td', 'text-sm text-center');
   if (canDo(row, VIEW_ACTIONS)) cell.appendChild(iconLink('', 'View', 'mdi-eye', { href: editUrl(row.organizationId, row.institutionId) }));
+  if (isInstitutionRow(row)) cell.appendChild(iconLink('ms-1', 'View Ledger', 'mdi-book-open-variant', { href: ledgerPageUrl(row.organizationId, row.institutionId) }));
   if (isInstitutionRow(row) && canDo(row, LOGIN_ACCESS_ACTIONS)) {
     cell.appendChild(iconLink('ms-1 login-access', 'Login Access', 'mdi-account-box', { href: '#', 'data-id': row.institutionId }));
   }
@@ -157,6 +160,9 @@ tableOptions.mount.addEventListener('click', async (event) => {
     reportError(error);
   }
 });
+
+// ----- search box: opens the Transactions page (ledger) of the chosen organization / institution -----
+enableLedgerSearch(document.getElementById('autocomplete'), document.getElementById('id_organization'), document.getElementById('id_institution'));
 
 // ----- count cards -----
 const COUNT_ELEMENTS = Object.freeze({
