@@ -18,6 +18,7 @@ export { feeCategoryLabelApi } from './configurations/feeCategoryLabelApi.js';
 export { instituteApi } from './organization/instituteApi.js';
 export { institutionNotificationApi } from './certificates-notifications/institutionNotificationApi.js';
 export { institutionOptionApi } from './institutionOptionApi.js';
+export { institutionUserApi } from './configurations/institutionUserApi.js';
 export { menuApi } from './menuApi.js';
 export { messageCreditApi } from './configurations/messageCreditApi.js';
 export { moduleApi } from './developer/moduleApi.js';

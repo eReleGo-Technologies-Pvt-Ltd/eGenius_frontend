@@ -21,16 +21,17 @@ export function enhanceDatePickers(container, { format = DATE_PICKER_OPTIONS.for
 }
 
 // Subject search box of the Blade (jQuery UI autocomplete, 2 characters before it searches).
-//   enhanceAutocomplete(input, { search: async (term) => [{ label, value, id }], onSelect: (item) => {} })
+//   enhanceAutocomplete(input, { search: async (term) => [{ label, value, id }], onSelect: (item) => {}, minLength })
+// minLength (optional): characters typed before it searches (default 2; the Create Superadmin pincode box uses 3, like its Blade).
 const AUTOCOMPLETE_MIN_LENGTH = 2;
 
-export function enhanceAutocomplete(input, { search, onSelect }) {
+export function enhanceAutocomplete(input, { search, onSelect, minLength = AUTOCOMPLETE_MIN_LENGTH }) {
   const $ = jquery();
   if (!$ || !$.fn.autocomplete) return;
   $(input).autocomplete({
     source: (request, respond) => search(request.term).then(respond, () => respond([])),
     autoFocus: true,
-    minLength: AUTOCOMPLETE_MIN_LENGTH,
+    minLength,
     select: (event, ui) => onSelect(ui.item),
   });
 }
