@@ -6,9 +6,18 @@ const DATE_PICKER_OPTIONS = { format: 'DD/MM/YYYY', widgetPositioning: { horizon
 const jquery = () => window.jQuery || null;
 
 // options (optional): { format } replaces the date format (a page with date-time pickers), { selector } the inputs to start (default '.datepicker').
-export function enhanceDatePickers(container, { format = DATE_PICKER_OPTIONS.format, selector = '.datepicker' } = {}) {
+// A month picker (the dashboard's) also passes { viewMode: 'months', defaultToday: true, onChange }: viewMode is the picker's start view,
+// defaultToday fills the input with today (needs moment, which the picker needs anyway) and onChange(text) is called with the chosen date in
+// 'format' each time the user picks one (the picker's dp.change; it is not called for the default or when the input is cleared).
+export function enhanceDatePickers(container, { format = DATE_PICKER_OPTIONS.format, selector = '.datepicker', viewMode, defaultToday = false, onChange } = {}) {
   const $ = jquery();
-  if ($ && $.fn.datetimepicker) $(container).find(selector).datetimepicker({ ...DATE_PICKER_OPTIONS, format });
+  if (!$ || !$.fn.datetimepicker) return;
+  const options = { ...DATE_PICKER_OPTIONS, format };
+  if (viewMode) options.viewMode = viewMode;
+  if (defaultToday && window.moment) options.defaultDate = window.moment();
+  const pickers = $(container).find(selector);
+  pickers.datetimepicker(options);
+  if (onChange) pickers.on('dp.change', (event) => { if (event.date) onChange(event.date.format(format)); });
 }
 
 // Subject search box of the Blade (jQuery UI autocomplete, 2 characters before it searches).
