@@ -1,15 +1,16 @@
-import { apiClient, normalizeEnvelope, SESSION_EXPIRED_EVENT, waitForRefresh, revokeRefreshToken } from './axiosClient.js';
+import { apiClient, normalizeEnvelope, repeatedArrayParamsSerializer, SESSION_EXPIRED_EVENT, waitForRefresh, revokeRefreshToken } from './axiosClient.js';
 import { ApiError, toApiError } from './errors.js';
 
 export { normalizeEnvelope, SESSION_EXPIRED_EVENT, waitForRefresh, revokeRefreshToken };
 
 // The only HTTP functions the data layer may use. Returns the envelope's `data` (null when empty), throws ApiError.
 // With includeMessage the result is { data, message } instead, for write calls whose success text comes from the server.
+// With repeatArrayParams an array param is sent as repeated keys (institutionIds=a&institutionIds=b) instead of one comma-joined value.
 // With responseType 'blob' (file downloads) the body is not an envelope: the Blob is returned as it is.
 const FILE_RESPONSE_TYPE = 'blob';
-async function call(method, path, { data, params, skipAuth = false, includeMessage = false, responseType } = {}) {
+async function call(method, path, { data, params, skipAuth = false, includeMessage = false, responseType, repeatArrayParams = false } = {}) {
   try {
-    const response = await apiClient.request({ method, url: path, data, params, skipAuth, ...(responseType ? { responseType } : {}) });
+    const response = await apiClient.request({ method, url: path, data, params, skipAuth, ...(responseType ? { responseType } : {}), ...(repeatArrayParams ? { paramsSerializer: repeatedArrayParamsSerializer } : {}) });
     if (responseType === FILE_RESPONSE_TYPE) return response.data;
     const envelope = normalizeEnvelope(response.data);
     if (!envelope.success) {

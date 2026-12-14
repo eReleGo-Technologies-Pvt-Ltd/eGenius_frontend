@@ -9,3 +9,20 @@ export function saveBlob(blob, fileName) {
   link.remove();
   URL.revokeObjectURL(url);
 }
+
+// The Blade's exportTableToExcel(): an HTML table saved as an .xls file that Excel opens (no library). The table is copied and borders are
+// set on the copy, because the page's own CSS is not part of the file. fileName has no extension; it falls back to 'excel_data'.
+const EXCEL_MIME_TYPE = 'application/vnd.ms-excel';
+const EXCEL_EXTENSION = '.xls';
+const EXCEL_FALLBACK_NAME = 'excel_data';
+const BYTE_ORDER_MARK = '﻿';
+
+export function saveTableAsExcel(table, fileName) {
+  const copy = table.cloneNode(true);
+  [copy, ...copy.querySelectorAll('th, td')].forEach((element) => {
+    element.style.borderCollapse = 'collapse';
+    element.style.border = '1px solid';
+  });
+  const blob = new Blob([BYTE_ORDER_MARK, new XMLSerializer().serializeToString(copy)], { type: EXCEL_MIME_TYPE });
+  saveBlob(blob, `${fileName || EXCEL_FALLBACK_NAME}${EXCEL_EXTENSION}`);
+}

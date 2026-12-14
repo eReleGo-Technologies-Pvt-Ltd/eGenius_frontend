@@ -25,8 +25,9 @@ const MIN_VISIBLE_COLUMNS = 2;
 const HIDDEN_CLASS = 'dtr-hidden';
 const HEADER_CLASS = 'text-xs text-secondary font-weight-bolder opacity-8';
 
-export function createDataTable({ mount, columns, load, renderRow, searchPlaceholder = 'Search', emptyText = 'No data available in table', onError = () => {}, responsive = true, pageSize = PAGE_SIZES[0] }) {
-  const state = { page: 0, size: pageSize, search: '', sort: null, totalElements: 0, totalPages: 0, requestId: 0 };
+// initialSort (optional): { key, direction } order used before the user clicks a header (sent as query.sort, shown on the header arrow).
+export function createDataTable({ mount, columns, load, renderRow, searchPlaceholder = 'Search', emptyText = 'No data available in table', onError = () => {}, responsive = true, pageSize = PAGE_SIZES[0], initialSort = null }) {
+  const state = { page: 0, size: pageSize, search: '', sort: initialSort, totalElements: 0, totalPages: 0, requestId: 0 };
 
   // ----- header, body, controls -----
   const sizeSelect = h('select', 'custom-select custom-select-sm form-control form-control-sm', { 'aria-label': 'Entries per page' },

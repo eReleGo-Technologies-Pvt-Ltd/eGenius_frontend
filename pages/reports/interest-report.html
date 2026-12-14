@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Multitenant Egenius v2.0</title>
+    <link rel="icon" type="image/png" href="../../assets/img/egenius_logo.png">
+
+    <!-- The Blade result view has no layout (it opens in the 'print_popup' window): only its own style block, here in a file -->
+    <link rel="stylesheet" href="../../assets/vendor/css/sweetalert2.min.css">
+    <link rel="stylesheet" href="../../assets/css/reports/interest-report.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row mb-20">
+            <div class="col-md-12">
+                <button class="btn btn-info" id="exportButton">Export To Excel</button>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <table class="table" id="tblData">
+                    <thead>
+                        <tr>
+                            <th colspan="8" id="reportTitle"></th>
+                        </tr>
+                        <tr>
+                            <th colspan="8" id="generatedTime"></th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="reportBody">
+                        <tr rowspan="2">
+                            <th>S.N.</th>
+                            <th>INSTITUTION </th>
+                            <th id="itemHeader"></th>
+                            <th>USER</th>
+                            <th>CONTACT NO.</th>
+                            <th>EMAIL</th>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../assets/vendor/js/sweetalert2.min.js"></script>
+
+    <script type="module" src="../../assets/js/app/presentation/guards/authGuard.js"></script>
+    <script type="module" src="../../assets/js/app/presentation/pages/reports/interestReportPage.js"></script>
+</body>
+</html>

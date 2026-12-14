@@ -52,6 +52,8 @@ export const menuUrlMap = {
   '/etpl/institution-certificate-mapping': 'pages/certificates-notifications/institution-certificate-mapping.html',
   '/etpl/dynamic-template': 'pages/templates/dynamic-templates.html',
   '/etpl/institution-notification': 'pages/certificates-notifications/institution-notification.html',
+  '/etpl/product-and-modules-report': 'pages/reports/product-and-modules-report.html',
+  '/etpl/module-usage-report': 'pages/reports/module-usage-report.html',
 };
 
 function resolveHref(url) {
