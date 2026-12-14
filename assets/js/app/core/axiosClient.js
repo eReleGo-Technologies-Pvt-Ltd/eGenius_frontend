@@ -127,8 +127,25 @@ function refreshTokens() {
 }
 
 // response step: on 401 refresh ONCE, retry the original call once, and always reject with an ApiError
+// A failed file download (responseType 'blob') also arrives as a Blob: read its JSON error body so the server's message and code reach the user.
+function readBlobText(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsText(blob);
+  });
+}
+
+async function readBlobErrorBody(error) {
+  const response = error && error.response;
+  if (!response || typeof Blob === 'undefined' || !(response.data instanceof Blob)) return;
+  try { response.data = JSON.parse(await readBlobText(response.data)); } catch { response.data = null; }
+}
+
 apiClient.interceptors.response.use(undefined, async (error) => {
   if (error instanceof ApiError) throw error;   // e.g. NO_SESSION from the request step: no refresh, no event
+  await readBlobErrorBody(error);
   const config = error && error.config;
   const status = error && error.response ? error.response.status : 0;
   if (status !== 401 || !config || config.skipAuth) throw toApiError(error);

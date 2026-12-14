@@ -49,6 +49,7 @@ ES modules do not run from `file://`, so always use the http address.
 | Subject Activities | `http://localhost:3000/pages/configurations/subject-activities.html` (add: `add-subject-activity.html`, view / edit: `edit-subject-activity.html?subject=...`) |
 | Academic Year Mapping | `http://localhost:3000/pages/configurations/academic-year-mapping.html` |
 | Institution Fee Type Mapping | `http://localhost:3000/pages/configurations/institution-fee-type-mapping.html` |
+| Fee Import | `http://localhost:3000/pages/fee-import/fee-import.html` (page state in the URL: `?institute=&academicYear=`) |
 | Course Master | `http://localhost:3000/pages/configurations/course-master.html` |
 | Template Subcategory | `http://localhost:3000/pages/templates/template-subcategory.html` |
 | Sender & Entity Id | `http://localhost:3000/pages/configurations/sender-entity.html` |
@@ -78,6 +79,7 @@ Java-Frontend-Axios/
 │   ├── templates/                sms-templates, email-templates, dynamic-templates, content-pages, template-subcategory (+ add / edit pages)
 │   ├── certificates-notifications/   institution-certificate-mapping, institution-notification (+ add / edit / view / deleted pages)
 │   ├── organization/             organization (list + views), add-organization, edit-organization (organization + its institutions), organization-bulk-update
+│   ├── fee-import/               fee-import (institute + academic year selects, sample download, fee file upload)
 │   ├── transactions/             transaction (search + ledger), view-transaction, edit-transaction (PO received / payment received)
 │   └── developer/                module, edit-module
 ├── assets/
@@ -93,7 +95,7 @@ Java-Frontend-Axios/
 │   │   └── axios/                axios.min.js (ESM, pinned release), VERSION, LICENSE
 │   └── js/app/
 │       ├── core/                 axiosClient + httpClient (the ONLY HTTP code), endpoints (API paths), env (backend URL), config, tokenStore, storage, errors, notify, formUtils, dateUtils, textUtils
-│       ├── data/                 one API file per Swagger resource, in a module folder (auth/, configurations/, templates/, certificates-notifications/, developer/, organization/, transactions/, dashboard/);
+│       ├── data/                 one API file per Swagger resource, in a module folder (auth/, configurations/, templates/, certificates-notifications/, developer/, fee-import/, organization/, transactions/, dashboard/);
 │       │                         shared at the root: createResourceApi, index, menuApi, institutionOptionApi, templateOptionApi
 │       ├── business/             validation and rules, same module folders; shared at the root: createCrudService, createMasterService, createManySequentially, menuService, staticMenu
 │       └── presentation/
@@ -250,6 +252,7 @@ Pages that do not fit the repeater-plus-side-panel shape of `masterPage.js` have
 | View / edit (`edit-subject-activity.html?subject=`) | `GET/PUT subject-activities/{subjectId}`, `DELETE subject-activities/activities/{activityId}` | Read-only until Edit; saved activities are renamed (id sent), new ones added |
 | Academic Year Mapping (`academic-year-mapping.html`) | `academic-year-mappings` (list, `GET/PUT /{id}`, `POST`), `GET options/institutes`, `GET academic-years` (dropdowns) | One add form (no `+` rows), edit side panel with the institute read-only, default year badge. `deleted`, `restore` and `DELETE` exist in the Swagger but not in the Blade, so they are not built |
 | Institution Fee Type Mapping (`institution-fee-type-mapping.html`) | `institution-fee-type-mappings` (list, `POST` `{ institutionId, feeTypeIds[] }`, `DELETE /{id}`), `GET institution-fee-type-mappings/fee-types` and `GET options/institutes` (dropdowns) | Add card (institute + multi-select fee types, one POST) above the paged list; delete only, with confirm. Own page script (`institutionFeeTypeMappingPage.js`, not `masterPage.js`: multi-select, popup before reset). `PUT`, `deleted`, `restore` and the `institutionId` filter exist in the Swagger but the Blade has no screen for them (edit pencil commented out), not built. |
+| Fee Import (`fee-import.html?institute=&academicYear=`) | `GET options/institutes` (institute dropdown), `GET fee-import/academic-years?institutionId=` (`[{ id, name, defaultYear }]`, shown as `name (Yes/No)`), `GET fee-import/sample?institutionId=&academicYearId=` (Excel Blob, saved as `sampleFee.xlsx`), `POST fee-import` (multipart, one part `file` -> `{ imported, skipped: [{ row, reason }] }`) | Two selects (the choice is kept in the URL); the Import Fees card shows only when both are in the URL: Download Sample File, one `.xlsx` Dropify box, Submit. Skipped rows (not in the Laravel app, which is all-or-nothing) are listed under the form and the page is not reloaded then. Not built: the Blade's flash popups and `GET /etpl/fee-export` (no API) |
 | Course Master (`course-master.html`) | `course-masters` (list, ONE `POST` `{ rows: [...] }` -> `{ inserted, existing }`, `DELETE /{id}`) | Five free-text inputs per `+` row, delete icon; no edit (commented out in the Blade). The lookup endpoints (`combinations`, `courses`, `streams`, `institution-types`, details) are not used because the Blade has no dropdowns |
 | Template Subcategory (`template-subcategory.html`) | `template-subcategories` (list, get, `POST` `{ rows: [...] }` -> `{ created, duplicates }`, `PUT`, `DELETE`), `GET options/template-categories` | Repeater rows + edit side panel + delete. `deleted` / `restore` / `restore-all` exist but not in the Blade |
 | Sender & Entity Id (`sender-entity.html`) | `sender-entities` (list, get, `POST` `{ rows: [...] }`, `PUT`) | Repeater rows + edit side panel; the Blade has no delete button. `deleted` / `restore` not in the Blade |

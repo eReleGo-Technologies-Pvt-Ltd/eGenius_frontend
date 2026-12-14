@@ -44,6 +44,11 @@ export const ENDPOINTS = Object.freeze({
     BASE: '/fee-headings/etpl',
     CATEGORIES: '/fee-headings/etpl/categories',
   }),
+  FEE_IMPORT: Object.freeze({
+    BASE: '/fee-import/etpl',
+    ACADEMIC_YEARS: '/fee-import/etpl/academic-years',
+    SAMPLE: '/fee-import/etpl/sample',
+  }),
   FEE_TYPE: Object.freeze({ BASE: '/fee-types/etpl' }),
   INSTITUTION_FEE_TYPE_MAPPING: Object.freeze({
     BASE: '/institution-fee-type-mappings/etpl',
