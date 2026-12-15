@@ -51,15 +51,15 @@ const ERROR_LIST_CLASS = 'parsley-errors-list';
 // its bootstrap-select wrapper, or the Dropify box of a file input.
 const messageAnchor = (field) => field.closest('.bootstrap-select') || field.closest('.dropify-wrapper') || field;
 
-function showRequiredMessage(field) {
+function showRequiredMessage(field, message = REQUIRED_MESSAGE) {
   const anchor = messageAnchor(field);
   const existing = anchor.nextElementSibling;
-  if (existing && existing.classList.contains(ERROR_LIST_CLASS)) return;
+  if (existing && existing.classList.contains(ERROR_LIST_CLASS)) existing.remove();
   const list = document.createElement('ul');
   list.className = `${ERROR_LIST_CLASS} filled`;
   const item = document.createElement('li');
   item.className = 'parsley-required';
-  item.textContent = REQUIRED_MESSAGE;
+  item.textContent = message;
   list.appendChild(item);
   anchor.insertAdjacentElement('afterend', list);
 }
@@ -73,6 +73,12 @@ function markField(field, empty) {
   field.classList.toggle('is-invalid', empty);
   field.classList.toggle('text-danger', empty);
   if (empty) showRequiredMessage(field); else clearRequiredMessage(field);
+}
+
+// A field error of our own (same look as the required line): used for rules that are not "required".
+export function showFieldError(field, message) {
+  field.classList.add('is-invalid', 'text-danger');
+  showRequiredMessage(field, message);
 }
 
 export function validateRequired(form) {
@@ -103,6 +109,11 @@ export function clearInvalidOnInput(form) {
 // { fieldName: value } of the named fields inside a form or row.
 export function readFieldValues(container, names) {
   return Object.fromEntries(names.map((name) => [name, container.querySelector(`[name="${name}"]`).value]));
+}
+
+// A single select without a default option (no `selected`) shows its title with no choice, as bootstrap-select does in the Blade; a browser would pick the first option.
+export function showSelectTitles(form) {
+  form.querySelectorAll('select:not([multiple])').forEach((select) => { if (!select.querySelector('option[selected]')) select.selectedIndex = -1; });
 }
 
 // Clears a form back to the HTML defaults. A select without a default option shows its title (no choice), like the Blade after a page reload.

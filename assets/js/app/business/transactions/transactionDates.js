@@ -34,3 +34,10 @@ export function toApiDateTime(displayDateTime) {
   const isRealDate = date.getUTCFullYear() === Number(year) && date.getUTCMonth() === Number(month) - 1 && date.getUTCDate() === Number(day);
   return isRealDate ? `${year}-${month}-${day}T${pad(hours)}:${minutes}:${seconds}` : null;
 }
+
+// The add endpoints (Swagger: "seconds are dropped") take yyyy-MM-ddTHH:mm.
+const API_DATE_TIME_MINUTES_LENGTH = 'yyyy-MM-ddTHH:mm'.length;
+export function toApiDateTimeWithoutSeconds(displayDateTime) {
+  const dateTime = toApiDateTime(displayDateTime);
+  return dateTime ? dateTime.slice(0, API_DATE_TIME_MINUTES_LENGTH) : null;
+}

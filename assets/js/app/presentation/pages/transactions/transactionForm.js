@@ -2,13 +2,15 @@ import { paymentReceivedService } from '../../../business/transactions/paymentRe
 import { poReceivedService } from '../../../business/transactions/poReceivedService.js';
 import { DATE_TIME_PICKER_FORMAT } from '../../../business/transactions/transactionDates.js';
 import { pageUrl } from '../../../core/config.js';
-import { allowOnlyDecimal, allowOnlyDigits, clearInvalidOnInput, setBusy, validateRequired } from '../../../core/formUtils.js';
+import { allowOnlyDecimal, allowOnlyDigits, clearInvalidOnInput, setBusy, showFieldError, showSelectTitles, validateRequired } from '../../../core/formUtils.js';
 import { enhanceDatePickers, enhanceFileInputs, enhanceSelectPickers, setSelectPickerValue } from '../../components/formPlugins.js';
 import { popup } from '../../components/popup.js';
 import { reportError } from '../../components/reportError.js';
 
-// Forms shared by the view page (Blade: Transactions/viewTransaction) and the edit page (Transactions/editTransaction) of a PO received and a payment received.
-// The markup lives in the page's <template>s; this module fills it, wires the Blade's calculations and sends the update.
+// Forms shared by the view page (Blade: Transactions/viewTransaction), the edit page (Transactions/editTransaction) and the add forms of the Transactions page
+// (Transactions/transaction: #paymentReceivedForm / #poReceivedForm under the radio pair) of a PO received and a payment received.
+// The markup lives in the page (a <template> or the page itself); this module fills it, wires the Blade's calculations and sends the update (or, in add mode, the new record).
+// Add mode: pass `add = { organizationId, institutionId }` to the submit functions; the page is reloaded after the success popup, as the Blade does (location.reload()).
 
 export const TRANSACTIONS_PAGE = 'pages/transactions/transaction.html';
 export const ORGANIZATION_LIST_PAGE = 'pages/organization/organization.html';
@@ -16,10 +18,14 @@ export const PAYMENT_RECEIVED_TYPE = 'paymentReceived';       // Laravel route /
 
 const UPDATED_FALLBACK = 'Data updated successfully!';        // Laravel: TransactionService::updatePaymentReceived / updateTransactionPOReceived
 const UPDATE_BUSY_LABEL = 'Updating...';
+const ADDED_FALLBACK = 'Data inserted successfully!';          // Laravel: TransactionService::addPaymentReceived / addTransactionPOReceived
+const ADD_BUSY_LABEL = 'Submitting...';
 const DATE_TIME_OPTIONS = { format: DATE_TIME_PICKER_FORMAT };
 const NEW_DUE_DATE_OPTIONS = { ...DATE_TIME_OPTIONS, selector: '.dueDate' };
 const PRODUCT_ERP = 'ERP';
 const PRODUCT_UPSELLING = 'UPSELLING';
+
+const AMOUNT_INPUTS = '#net_contract_value, #po_received_gst, .installment_amount, .gst';   // the PO form's amounts that take the size guard
 
 const field = (form, id) => form.querySelector(`#${id}`);
 const templateOf = (id) => document.getElementById(id).content;
@@ -87,25 +93,51 @@ export function readPaymentValues(form) {
   };
 }
 
-// Blade: #paymentReceivedForm submit -> success popup, then back to the Transactions page.
-export async function submitPaymentForm(form) {
+// Blade: #paymentReceivedForm submit -> success popup, then back to the Transactions page (add mode: the page is reloaded, ledger included).
+export async function submitPaymentForm(form, add = null) {
   if (!validateRequired(form)) return;
   const submitButton = field(form, 'payment_received_submit');
-  setBusy(submitButton, true, UPDATE_BUSY_LABEL);
+  setBusy(submitButton, true, add ? ADD_BUSY_LABEL : UPDATE_BUSY_LABEL);
   let result;
   try {
-    result = await paymentReceivedService.update(form.elements.paymentReceivedId.value, readPaymentValues(form));
+    result = add
+      ? await paymentReceivedService.create(add.organizationId, add.institutionId, readPaymentValues(form))
+      : await paymentReceivedService.update(form.elements.paymentReceivedId.value, readPaymentValues(form));
   } catch (error) {
     reportError(error);                                  // "already exists" (409) is a warning, like the Blade
     return;
   } finally {
     setBusy(submitButton, false);                        // release the button now: the popup below waits for the user to press OK
   }
-  await popup.success((result && result.message) || UPDATED_FALLBACK);
-  window.location.replace(transactionsPageUrl(form.elements.organizationId.value, form.elements.institutionId.value));
+  await popup.success((result && result.message) || (add ? ADDED_FALLBACK : UPDATED_FALLBACK));
+  if (add) window.location.reload();
+  else window.location.replace(transactionsPageUrl(form.elements.organizationId.value, form.elements.institutionId.value));
 }
 
 // ----- PO received -----
+// Size guard of the amounts (12 digits + 2 decimals, a deviation from Laravel): extra digits are dropped while typing or pasting, the caret stays where it was.
+function limitAmountInput(input) {
+  input.addEventListener('input', () => {
+    const caret = input.selectionStart;
+    const limited = poReceivedService.limitAmountText(input.value);
+    if (limited === input.value) return;
+    input.value = limited;
+    if (caret !== null) input.setSelectionRange(Math.min(caret, limited.length), Math.min(caret, limited.length));
+  });
+}
+
+// An over-limit value (only possible if it was loaded or set by script) gets a field error under it; true when every amount is within the limit.
+function validateAmountLimits(form) {
+  let firstInvalid = null;
+  form.querySelectorAll(AMOUNT_INPUTS).forEach((input) => {
+    if (!input.value.trim() || poReceivedService.isAmountWithinLimit(input.value)) return;
+    showFieldError(input, poReceivedService.AMOUNT_LIMIT_MESSAGE);
+    if (!firstInvalid) firstInvalid = input;
+  });
+  if (firstInvalid) firstInvalid.focus();
+  return !firstInvalid;
+}
+
 const installmentRows = (form) => [...form.querySelectorAll('.installment_amount')].map((input) => input.closest('.row'));
 const rowField = (row, selector) => row.querySelector(selector);
 
@@ -129,6 +161,7 @@ function addSavedInstalment(container, instalment) {
   gross.value = instalment.grossAmount ?? '';
   rowField(row, 'input[name="dueDate[]"]').value = instalment.dueDate || '';
   row.querySelectorAll('.allow_decimal').forEach(allowOnlyDecimal);
+  row.querySelectorAll(AMOUNT_INPUTS).forEach(limitAmountInput);
   container.append(row);
 }
 
@@ -177,6 +210,7 @@ export function fillPoForm(form, detail, { lockPoFor = false } = {}) {
     detail.instalments.forEach((instalment) => addSavedInstalment(container, instalment));
   }
   form.querySelectorAll('#net_contract_value, #po_received_gst, #total_contract_value').forEach(allowOnlyDecimal);
+  form.querySelectorAll('#net_contract_value, #po_received_gst').forEach(limitAmountInput);
   allowOnlyDigits(field(form, 'no_of_instalment'));
   enhanceFileInputs(form);
   enhanceSelectPickers(form);
@@ -189,7 +223,17 @@ export function fillPoForm(form, detail, { lockPoFor = false } = {}) {
 // Blade: the Update button works only while the installments (net amounts + GST) add up to the Total Contract Value.
 function refreshSubmitState(form) {
   const rows = installmentRows(form).map((row) => ({ amount: rowField(row, '.installment_amount').value, gst: rowField(row, '.gst').value }));
-  field(form, 'po_submit').disabled = !poReceivedService.instalmentsMatchTotal(field(form, 'total_contract_value').value, rows);
+  const total = field(form, 'total_contract_value').value;
+  field(form, 'po_submit').disabled = !poReceivedService.instalmentsMatchTotal(total, rows);
+  showSubmitHint(form, poReceivedService.instalmentMismatchHint(total, rows));
+}
+
+// Hint under Submit while the instalments do not add up (a deviation from Laravel); the view page has no hint element.
+function showSubmitHint(form, message) {
+  const hint = form.querySelector('#poSubmitHint');
+  if (!hint) return;
+  hint.textContent = message;
+  hint.hidden = !message;
 }
 
 // Blade: typing "No Of Installment" builds one empty row per installment (the old rows go) and blocks Update until the amounts add up.
@@ -203,9 +247,11 @@ function rebuildInstalments(form, count) {
     const row = templateOf('newInstalmentTemplate').cloneNode(true).firstElementChild;
     setInstalmentNumber(row, number);
     row.querySelectorAll('.allow_decimal').forEach(allowOnlyDecimal);
+    row.querySelectorAll(AMOUNT_INPUTS).forEach(limitAmountInput);
     container.append(row);
   }
-  field(form, 'po_submit').disabled = true;
+  refreshSubmitState(form);
+  field(form, 'po_submit').disabled = true;                      // empty rows never add up, whatever the total
   enhanceDatePickers(container, NEW_DUE_DATE_OPTIONS);
 }
 
@@ -248,21 +294,54 @@ export function readPoValues(form) {
   };
 }
 
-// Blade: #poReceivedForm submit -> success popup, then back to the Transactions page. The file is the enabled MOU/PO Copy input (the view page also has a disabled copy).
-export async function submitPoForm(form) {
-  if (!validateRequired(form)) return;
+// Blade: #poReceivedForm submit -> success popup, then back to the Transactions page (add mode: the page is reloaded, ledger included).
+// The file is the enabled MOU/PO Copy input (the view page also has a disabled copy).
+export async function submitPoForm(form, add = null) {
+  if (!validateRequired(form) || !validateAmountLimits(form)) return;
   const submitButton = field(form, 'po_submit');
   const file = form.querySelector('input[type="file"]:not([disabled])').files[0] || null;
-  setBusy(submitButton, true, UPDATE_BUSY_LABEL);
+  setBusy(submitButton, true, add ? ADD_BUSY_LABEL : UPDATE_BUSY_LABEL);
   let result;
   try {
-    result = await poReceivedService.update(field(form, 'poReceivedId').value, readPoValues(form), file);
+    result = add
+      ? await poReceivedService.create(add.organizationId, add.institutionId, readPoValues(form), file)
+      : await poReceivedService.update(field(form, 'poReceivedId').value, readPoValues(form), file);
   } catch (error) {
     reportError(error);                                  // "already exists" (409) is a warning, like the Blade
     return;
   } finally {
     setBusy(submitButton, false);                        // release the button now: the popup below waits for the user to press OK
   }
-  await popup.success((result && result.message) || UPDATED_FALLBACK);
-  window.location.replace(transactionsPageUrl(field(form, 'id_organization').value, field(form, 'id_institute').value));
+  await popup.success((result && result.message) || (add ? ADDED_FALLBACK : UPDATED_FALLBACK));
+  if (add) window.location.reload();
+  else window.location.replace(transactionsPageUrl(field(form, 'id_organization').value, field(form, 'id_institute').value));
+}
+
+// ----- Add forms (Transactions page) -----
+// The forms are in the page's markup as in the Blade; their selects keep the Blade's default options (SERVICE, COLLECTION, NEW).
+export function prepareNewPaymentForm(form) {
+  clearInvalidOnInput(form);
+  showSelectTitles(form);
+  enhanceSelectPickers(form);
+  enhanceDatePickers(form, DATE_TIME_OPTIONS);
+  wirePaymentForm(form);
+}
+
+// options = [{ id, name }]: the Module dropdown (Blade: ModuleService getAllParents('institution'), shown by display name).
+export function prepareNewPoForm(form, moduleOptions) {
+  clearInvalidOnInput(form);
+  showSelectTitles(form);
+  field(form, 'module').replaceChildren(...moduleOptions.map((option) => {
+    const element = document.createElement('option');
+    element.value = option.id;
+    element.textContent = option.name;
+    return element;
+  }));
+  form.querySelectorAll('#net_contract_value, #po_received_gst, #total_contract_value').forEach(allowOnlyDecimal);
+  form.querySelectorAll('#net_contract_value, #po_received_gst').forEach(limitAmountInput);
+  allowOnlyDigits(field(form, 'no_of_instalment'));
+  enhanceFileInputs(form);
+  enhanceSelectPickers(form);
+  enhanceDatePickers(form, DATE_TIME_OPTIONS);
+  wirePoForm(form);
 }

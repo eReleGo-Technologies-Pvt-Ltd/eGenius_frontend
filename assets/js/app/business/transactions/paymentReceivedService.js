@@ -2,7 +2,7 @@ import { ApiError } from '../../core/errors.js';
 import { instituteApi } from '../../data/organization/instituteApi.js';
 import { organizationApi } from '../../data/organization/organizationApi.js';
 import { paymentReceivedApi } from '../../data/transactions/paymentReceivedApi.js';
-import { toApiDateTime, toFormDateTime } from './transactionDates.js';
+import { toApiDateTime, toApiDateTimeWithoutSeconds, toFormDateTime } from './transactionDates.js';
 
 // View / edit a payment received (Blade: Transactions/viewTransaction + editTransaction, type paymentReceived). Swagger: PaymentReceivedRequest.
 //   values = { paidDate, amount, tds, bankNarration, remarks, receivedBy, paymentReceivedFor } (the form's texts; the date is typed as DD/MM/YYYY h:mm A)
@@ -13,6 +13,8 @@ const MISSING_NAME = '-';                                                      /
 const DECIMAL_PATTERN = /^\d+(\.\d+)?$/;
 
 const CENTS = 100;
+const MIN_AMOUNT = 0.01;                                                       // Swagger: amount minimum 0.01
+const MAX_TEXT_LENGTH = 255;                                                   // Swagger: bankNarration / remarks maxLength 255
 
 const text = (value) => String(value ?? '').trim();
 
@@ -28,9 +30,12 @@ function validate(values) {
   if (!text(values.paymentReceivedFor)) return 'Payment Received For is required.';
   if (!PAYMENT_RECEIVED_FOR.includes(values.paymentReceivedFor)) return 'Please choose a valid Payment Received For.';
   if (!DECIMAL_PATTERN.test(text(values.amount))) return 'Amount must be a number.';
+  if (Number(text(values.amount)) < MIN_AMOUNT) return `Amount must be at least ${MIN_AMOUNT}.`;
   if (text(values.tds) && !DECIMAL_PATTERN.test(text(values.tds))) return 'TDS must be a number.';
   if (!text(values.bankNarration)) return 'Bank Narration is required.';
+  if (text(values.bankNarration).length > MAX_TEXT_LENGTH) return `Bank Narration must be at most ${MAX_TEXT_LENGTH} characters.`;
   if (!text(values.remarks)) return 'Remarks is required.';
+  if (text(values.remarks).length > MAX_TEXT_LENGTH) return `Remarks must be at most ${MAX_TEXT_LENGTH} characters.`;
   return null;
 }
 
@@ -59,9 +64,19 @@ async function get(id) {
   return { ...detail, paidDate: toFormDateTime(detail.paidDate), organizationName, institutionName };
 }
 
+// Swagger PaymentReceivedCreateRequest: the same fields as the update plus the ids; the date loses its seconds.
+function toCreatePayload(values, organizationId, institutionId) {
+  return { ...toPayload(values), paidDate: toApiDateTimeWithoutSeconds(values.paidDate), organizationId, institutionId };
+}
+
 export const paymentReceivedService = {
   calculateFinalAmount,
   get,                                                                      // PaymentReceivedDetail + organizationName / institutionName, paidDate as the form text
+  create(organizationId, institutionId, values) {                           // { data: { id, receiptNo }, message }; 400 field errors / ORGANIZATION_NOT_FOUND / INSTITUTION_NOT_FOUND
+    const message = validate(values);
+    if (message) throw new ApiError({ message, code: 'VALIDATION' });
+    return paymentReceivedApi.create(toCreatePayload(values, organizationId, institutionId));
+  },
   update(id, values) {                                                      // { data, message }; 409 DUPLICATE (same paid date and amount), 404 NOT_FOUND
     const message = validate(values);
     if (message) throw new ApiError({ message, code: 'VALIDATION' });
