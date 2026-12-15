@@ -1,15 +1,23 @@
+import { poReceivedService } from '../../../business/transactions/poReceivedService.js';
 import { pageOfLedgerRows, transactionService } from '../../../business/transactions/transactionService.js';
 import { iconLink } from '../../components/actionIcons.js';
 import { createDataTable } from '../../components/dataTable.js';
 import { createElement, h } from '../../components/dom.js';
+import { saveTableAsXlsx } from '../../components/fileDownload.js';
 import { enableLedgerSearch } from '../../components/ledgerSearch.js';
 import { reportError } from '../../components/reportError.js';
+import { prepareNewPaymentForm, prepareNewPoForm, submitPaymentForm, submitPoForm } from './transactionForm.js';
 
 const NAME_SEPARATOR = ' | ';
 const LEDGER_TABLE_ID = 'organizationInstitutionLedger';
 const LEDGER_PAGE_SIZE = 25;                      // Blade: pageLength 25
 const BALANCE_BADGE_PREFIX = 'To be collected: ';
 const SEARCH_PLACEHOLDER = '';
+const LEDGER_EXPORT_COLUMNS = [1, 2, 3, 4, 5, 6];          // Blade: columnsToExport (Date ... Balance; not S.N. and Action)
+const LEDGER_EXPORT_FILE = 'organizationInstitutionLedger.xlsx';
+const RADIO_PAYMENT_RECEIVED = 'option1';                  // Blade: value of #inlineRadio1 / #inlineRadio2
+const RADIO_PO_RECEIVED = 'option2';
+const HIDDEN_CLASS = 'd-none';
 
 const element = (id) => document.getElementById(id);
 const params = new URLSearchParams(window.location.search);
@@ -40,9 +48,11 @@ const buildLedgerRow = (row, serialNumber) => h('tr', '', {},
   actionCell(row));
 
 // The API sends the whole ledger once; the table pages and searches it here.
+let ledgerTable = null;
+
 function showLedgerTable(rows) {
   const mount = element('ledgerTableMount');
-  createDataTable({
+  ledgerTable = createDataTable({
     mount,
     columns: [{ label: 'S.N.' }, { label: 'Date' }, { label: 'Remarks' }, { label: 'PO Receives' }, { label: 'Payment Received' }, { label: 'TDS' }, { label: 'Balance' }, { label: 'Action', className: 'text-center' }],
     load: async (query) => pageOfLedgerRows(rows, query),
@@ -50,8 +60,61 @@ function showLedgerTable(rows) {
     searchPlaceholder: SEARCH_PLACEHOLDER,
     pageSize: LEDGER_PAGE_SIZE,
     onError: reportError,
-  }).reload();
+  });
+  ledgerTable.reload();
   mount.querySelector('table').id = LEDGER_TABLE_ID;
+}
+
+// Blade: #export builds organizationInstitutionLedger.xlsx in the browser (ExcelJS) from every row of the table, whatever the search and page.
+element('export').addEventListener('click', async (event) => {
+  event.preventDefault();
+  if (!ledgerTable) return;
+  try {
+    await saveTableAsXlsx(ledgerTable, LEDGER_EXPORT_COLUMNS, LEDGER_EXPORT_FILE);
+  } catch (error) {
+    reportError(error);
+  }
+});
+
+// ----- add forms (Payment Received / PO Received) -----
+// Blade: the radio pair shows #payment_received or #po_received.
+function wireRadioPair() {
+  document.querySelectorAll('input[type="radio"][name="inlineRadioOptions"]').forEach((radio) => radio.addEventListener('change', () => {
+    if (!radio.checked) return;
+    element('payment_received').classList.toggle(HIDDEN_CLASS, radio.value !== RADIO_PAYMENT_RECEIVED);
+    element('po_received').classList.toggle(HIDDEN_CLASS, radio.value !== RADIO_PO_RECEIVED);
+  }));
+}
+
+async function loadModuleOptions() {
+  try {
+    return await poReceivedService.moduleOptions();
+  } catch (error) {
+    reportError(error);                                     // the form stays usable for ERP
+    return [];
+  }
+}
+
+async function showAddForms(organizationId, institutionId) {
+  const target = { organizationId, institutionId };
+  [element('paymentReceivedForm'), element('poReceivedForm')].forEach((form) => {
+    form.elements.id_organization.value = organizationId;
+    form.elements.id_institution.value = institutionId;
+  });
+  wireRadioPair();
+  const paymentForm = element('paymentReceivedForm');
+  prepareNewPaymentForm(paymentForm);
+  paymentForm.addEventListener('submit', (event) => { event.preventDefault(); submitPaymentForm(paymentForm, target); });
+  const poForm = element('poReceivedForm');
+  poForm.addEventListener('submit', (event) => { event.preventDefault(); submitPoForm(poForm, target); });
+  prepareNewPoForm(poForm, await loadModuleOptions());
+}
+
+// The create API needs an institute: for an organization alone there are no add forms (the Laravel page would show them).
+function removeAddForms() {
+  element('inlineRadio1').closest('.row').remove();
+  element('payment_received').remove();
+  element('po_received').remove();
 }
 
 // ----- page -----
@@ -71,7 +134,11 @@ async function showLedger(organizationId, institutionId) {
 
 // Blade: the header and the ledger exist only when the address has both id_organization and id_institution (the institution may be empty).
 if (params.has('id_organization') && params.has('id_institution') && params.get('id_organization')) {
-  showLedger(params.get('id_organization'), params.get('id_institution'));
+  const organizationId = params.get('id_organization');
+  const institutionId = params.get('id_institution');
+  showLedger(organizationId, institutionId);
+  if (institutionId) showAddForms(organizationId, institutionId);
+  else removeAddForms();
 } else {
   element('ledgerSection').remove();
 }

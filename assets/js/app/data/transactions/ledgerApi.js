@@ -1,8 +1,8 @@
 import { api } from '../../core/httpClient.js';
 import { ENDPOINTS } from '../../core/endpoints.js';
 
-// Swagger: GET /v1/public/etpl/institution-ledger?organizationId=&institutionId= -> InstitutionLedger { balance, entries: LedgerEntry[] }
-// "No authentication": sent without the bearer token (a token there gets a 401 and the session-expired dialog).
+// Swagger: GET /v1/transactions/etpl/ledger?organizationId=&institutionId= -> InstitutionLedger { balance, entries: LedgerEntry[] }
+// Logged in (Laravel: GET /etpl/transactions): the superadmin gets everything, the others their hierarchy's POs and their own payments.
 export const ledgerApi = {
-  institutionLedger: (organizationId, institutionId) => api.get(ENDPOINTS.TRANSACTION.LEDGER, { params: { organizationId, institutionId }, skipAuth: true }),
+  institutionLedger: (organizationId, institutionId) => api.get(ENDPOINTS.TRANSACTION.LEDGER_OF_INSTITUTION, { params: { organizationId, institutionId } }),
 };

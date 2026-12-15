@@ -119,7 +119,10 @@ export const ENDPOINTS = Object.freeze({
   // Transactions (reached from the Organization list)
   PAYMENT_RECEIVED: Object.freeze({ BASE: '/payments-received/etpl' }),
   PO_RECEIVED: Object.freeze({ BASE: '/po-received/etpl' }),
-  TRANSACTION: Object.freeze({ LEDGER: '/public/etpl/institution-ledger' }),
+  TRANSACTION: Object.freeze({
+    LEDGER_OF_INSTITUTION: '/transactions/etpl/ledger',
+    PO_MODULE_OPTIONS: '/module-tutorials/etpl/modules',
+  }),
   PAYMENT_COLLECTION: Object.freeze({
     INVOICE_TOTALS: '/payment-collections/etpl/invoice-totals',
     COLLECTION_TOTALS: '/payment-collections/etpl/collection-totals',

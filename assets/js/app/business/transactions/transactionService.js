@@ -7,7 +7,7 @@ import { organizationApi } from '../../data/organization/organizationApi.js';
 import { ledgerApi } from '../../data/transactions/ledgerApi.js';
 
 // Transactions page (Blade: Transactions/transaction.blade.php, ledger part). Swagger: GET /organizations/etpl/search, GET /organizations/etpl/{id},
-// GET /institutes/etpl/{id}, GET /public/etpl/institution-ledger (LedgerEntry).
+// GET /institutes/etpl/{id}, GET /transactions/etpl/ledger (LedgerEntry).
 
 const TRANSACTION_PAGE = 'pages/transactions/transaction.html';
 const VIEW_PAGE = 'pages/transactions/view-transaction.html';
