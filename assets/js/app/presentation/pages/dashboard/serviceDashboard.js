@@ -1,7 +1,8 @@
-import { dashboardService } from '../../../business/dashboard/dashboardService.js';
+import { dashboardService, OVERVIEW_KIND } from '../../../business/dashboard/dashboardService.js';
 import { formatRupees } from '../../../core/amountUtils.js';
 import { enhanceDatePickers } from '../../components/formPlugins.js';
 import { reportError } from '../../components/reportError.js';
+import { showAssociateOverview } from './associateOverview.js';
 import { resetPaymentPieChart, updatePaymentPieChart } from './paymentPieChart.js';
 
 // The service dashboard (Blade: etpl/serviceDashboard). Each section loads on its own: one failing request leaves the others filled.
@@ -107,5 +108,7 @@ export function showServiceDashboard(container) {
     loadSection(container, INSTITUTION_CARDS, dashboardService.getInstitutionSummary),
     loadSection(container, PO_RECEIVED_CARDS, dashboardService.getPoReceivedSummary),
     loadCollection(dashboardService.currentMonth()),
+    showAssociateOverview(container, OVERVIEW_KIND.TRANSACTION),
+    showAssociateOverview(container, OVERVIEW_KIND.RENEWAL),
   ]);
 }

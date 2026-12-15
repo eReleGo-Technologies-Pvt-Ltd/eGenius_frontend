@@ -20,6 +20,14 @@ export function enhanceDatePickers(container, { format = DATE_PICKER_OPTIONS.for
   if (onChange) pickers.on('dp.change', (event) => { if (event.date) onChange(event.date.format(format)); });
 }
 
+// Empties a date picker started by enhanceDatePickers (the Blade's $(input).val('').data('DateTimePicker').clear()); onChange is not called.
+export function clearDatePicker(input) {
+  const $ = jquery();
+  const picker = $ && $.fn.datetimepicker ? $(input).data('DateTimePicker') : null;
+  if (picker) picker.clear();
+  input.value = '';
+}
+
 // Subject search box of the Blade (jQuery UI autocomplete, 2 characters before it searches).
 //   enhanceAutocomplete(input, { search: async (term) => [{ label, value, id }], onSelect: (item) => {}, minLength })
 // minLength (optional): characters typed before it searches (default 2; the Create Superadmin pincode box uses 3, like its Blade).

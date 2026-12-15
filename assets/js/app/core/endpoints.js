@@ -120,12 +120,21 @@ export const ENDPOINTS = Object.freeze({
   PAYMENT_RECEIVED: Object.freeze({ BASE: '/payments-received/etpl' }),
   PO_RECEIVED: Object.freeze({ BASE: '/po-received/etpl' }),
   TRANSACTION: Object.freeze({ LEDGER: '/public/etpl/institution-ledger' }),
+  PAYMENT_COLLECTION: Object.freeze({
+    INVOICE_TOTALS: '/payment-collections/etpl/invoice-totals',
+    COLLECTION_TOTALS: '/payment-collections/etpl/collection-totals',
+    PENDING_TOTALS: '/payment-collections/etpl/pending-totals',
+  }),
 
   // Dashboard (the ETPL dashboard cards)
   DASHBOARD: Object.freeze({
     INSTITUTION_SUMMARY: '/dashboard/etpl/institution-summary',
     PO_RECEIVED_SUMMARY: '/dashboard/etpl/po-received-summary',
     PAYMENT_COLLECTION_SUMMARY: '/dashboard/etpl/payment-collection-summary',
+    ASSOCIATE_TRANSACTION_OVERVIEW: '/dashboard/etpl/associate-transaction-overview',
+    ASSOCIATE_TRANSACTIONS: '/dashboard/etpl/associate-transactions',
+    ASSOCIATE_RENEWAL_OVERVIEW: '/dashboard/etpl/associate-renewal-overview',
+    ASSOCIATE_RENEWALS: '/dashboard/etpl/associate-renewals',
   }),
 
   // Reports (the sidebar group "Reports")
