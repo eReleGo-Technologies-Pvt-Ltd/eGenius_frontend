@@ -35,6 +35,7 @@ export const menuUrlMap = {
   '/etpl/fee-category': 'pages/configurations/fee-category.html',
   '/etpl/fee-type': 'pages/configurations/fee-type.html',
   '/etpl/fee-heading': 'pages/configurations/fee-heading.html',
+  '/etpl/general-settings': 'pages/general-settings/general-settings.html',
   '/etpl/academic-year': 'pages/configurations/academic-year.html',
   '/etpl/role': 'pages/configurations/role.html',
   '/etpl/subject': 'pages/configurations/subject.html',
