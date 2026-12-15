@@ -59,6 +59,11 @@
         <div class="offcanvas-body">
             <div class="row">
                 <div class="col-12">
+                    <div class="row pb-3">
+                        <div class="col-12 col-lg-9 text-lg-start text-center">
+                            <button type="submit" id="export" class="btn btn-info m-0 btn-sm rounded-1"><i class="mdi mdi-download icon-font align-middle"></i> Export To Excel</button>
+                        </div>
+                    </div>
                     <div id="moduleUsageTable"></div>
                 </div>
             </div>
@@ -68,6 +73,8 @@
     <script src="../../assets/vendor/js/popper.min.js"></script>
     <script src="../../assets/vendor/js/bootstrap.min.js"></script>
     <script src="../../assets/vendor/js/sweetalert2.min.js"></script>
+    <script src="../../assets/vendor/js/exceljs-regenerator-shim.js"></script>
+    <script src="../../assets/vendor/js/exceljs.min.js"></script>
 
     <script type="module" src="../../assets/js/app/presentation/guards/authGuard.js"></script>
     <script type="module" src="../../assets/js/app/presentation/components/sidebar.js"></script>
