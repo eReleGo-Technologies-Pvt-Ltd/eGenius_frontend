@@ -55,6 +55,11 @@ export const ENDPOINTS = Object.freeze({
     FEE_TYPES: '/institution-fee-type-mappings/etpl/fee-types',
   }),
   INSTITUTION_OPTION: Object.freeze({ INSTITUTES: '/options/etpl/institutes' }),
+  MODULE_TUTORIAL: Object.freeze({
+    BASE: '/module-tutorials/etpl',
+    MODULES: '/module-tutorials/etpl/modules',
+    TOGGLE_STATUS: (id) => `/module-tutorials/etpl/${id}/status`,
+  }),
   NATIONALITY: Object.freeze({ BASE: '/nationalities/etpl' }),
   RELIGION: Object.freeze({ BASE: '/religions/etpl' }),
   ROOM_CATEGORY: Object.freeze({ BASE: '/room-categories/etpl' }),

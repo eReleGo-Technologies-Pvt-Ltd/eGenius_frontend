@@ -13,9 +13,9 @@ const CONFLICT_STATUS = 409;      // an "already exists" answer (the page shows 
 // A field can also set optional: true (may be empty; an empty value is not sent) and maxLength.
 // Options: updateFields (when the edit form has fewer fields), toCreatePayload / toUpdatePayload (reshape the values for the API),
 // createBatch (when the API takes all rows in one call: values[] -> request body), batchCounts (reads { inserted, existing } from that call's data:
-// rows that already exist are reported as an "already exists" warning), optionLoaders ({ fieldName: async () => [{ value, label }] }).
+// rows that already exist are reported as an "already exists" warning with the server's text, or with existingMessage(existing) when the page sets it), optionLoaders ({ fieldName: async () => [{ value, label }] }).
 export function createMasterService(resourceApi, fields, {
-  updateFields = fields, toCreatePayload = keepValues, toUpdatePayload = keepValues, createBatch = null, batchCounts = null, optionLoaders = {},
+  updateFields = fields, toCreatePayload = keepValues, toUpdatePayload = keepValues, createBatch = null, batchCounts = null, existingMessage = null, optionLoaders = {},
 } = {}) {
   const normalizer = (fieldList) => (values) => Object.fromEntries(fieldList
     .map(({ name }) => [name, String(values[name] || '').trim()])
@@ -54,7 +54,7 @@ export function createMasterService(resourceApi, fields, {
     try {
       const { data, message } = (await resourceApi.create(createBatch(rows.map(withApiDates(fields, toCreatePayload))))) || {};
       const { inserted, existing } = batchCounts ? batchCounts(data) : { inserted: rows.length, existing: 0 };
-      if (existing) return { created: inserted, failed: [{ message, status: CONFLICT_STATUS }], messages: [] };
+      if (existing) return { created: inserted, failed: [{ message: existingMessage ? existingMessage(existing) : message, status: CONFLICT_STATUS }], messages: [] };
       return { created: inserted, failed: [], messages: [], message };
     } catch (error) {
       return { created: 0, failed: [{ message: error.message, status: error.status }], messages: [] };

@@ -11,6 +11,8 @@ import { capitalizeWords } from '../../core/textUtils.js';
 
 // What the Blade's JavaScript changes in the selects of a row it adds (compared with the first row, which is plain HTML):
 const ADDED_ROW_SELECT_CLASS = 'select-required';    // class of the selects
+const ACTIVE_STATUS = 'ACTIVE';
+const STATUS_SWITCH_CLASS = 'change_status';
 
 // Page logic shared by the simple masters (Religion, Roles, Subjects, Academic years, ...).
 // The HTML of each page has the fixed ids used below (copy pages/religion.html).
@@ -25,10 +27,12 @@ const ADDED_ROW_SELECT_CLASS = 'select-required';    // class of the selects
 // Page differences: no #masterRowTemplate = the add form is a single form (no + / x buttons); no #editForm = no edit panel;
 // deletable: true adds the Blade's delete icon (confirm, DELETE, server message); keepRowIds: true keeps the input ids of the first row in added rows
 // (the Blade's JavaScript does); idInputName: name of the hidden id input of the edit form (default id);
-// editValues(item): values of the edit form by input name, over the defaults (item[field]).
+// editValues(item): values of the edit form by input name, over the defaults (item[field]); deleteClass: class of the delete link (the Blade's own, default 'ms-2 delete').
+// statusSwitch: { title, confirmText, confirmButton, successText, actions } adds the Blade's Active / Inactive switch after the icons (shown when the row has no
+// actions list or its list holds one of `actions`); service.toggleStatus(id) must resolve { data: 'ACTIVE' | 'INACTIVE', message }.
 export function initMasterPage({
   service, noun, fields, columns = null, editFields = fields, canEdit = () => true, noActionText = '',
-  deletable = false, keepRowIds = false, idInputName = 'id', editValues = () => ({}),
+  deletable = false, keepRowIds = false, idInputName = 'id', editValues = () => ({}), deleteClass = 'ms-2 delete', statusSwitch = null,
 }) {
   const addForm = document.getElementById('masterForm');
   const repeater = document.getElementById('repeater');
@@ -127,6 +131,18 @@ export function initMasterPage({
   });
 
   // ----- List -----
+  const canDo = (item, actions) => !Array.isArray(item.actions) || actions.some((action) => item.actions.includes(action));
+
+  function buildStatusSwitch(item) {
+    const isActive = item.status === ACTIVE_STATUS;
+    const switchId = `tableSwitchCheckDefault-${item.id}`;
+    const link = h('a', 'form-check form-switch', { 'data-bs-toggle': 'tooltip', 'data-bs-placement': 'top', title: statusSwitch.title },
+      h('input', `form-check-input ${STATUS_SWITCH_CLASS}${isActive ? ' checked' : ''}`, { type: 'checkbox', id: switchId, 'data-id': item.id, checked: isActive }),
+      h('label', 'form-check-label', { for: switchId }));
+    enableTooltip(link);
+    return link;
+  }
+
   function buildActionCell(item) {
     const cell = h('td', 'text-sm text-center');
     // Swagger: each row carries the actions the user may perform; when the list is absent, allow edit.
@@ -138,11 +154,12 @@ export function initMasterPage({
       cell.appendChild(createElement('span', 'badge badge-pill badge-soft-danger rounded-pill fs-12', noActionText));
     }
     if (deletable && (!Array.isArray(item.actions) || item.actions.includes('delete'))) {
-      const link = h('a', 'ms-2 delete', { href: '#', 'data-id': item.id, 'data-bs-toggle': 'tooltip', 'data-bs-placement': 'top', title: 'Delete' },
+      const link = h('a', deleteClass, { href: '#', 'data-id': item.id, 'data-bs-toggle': 'tooltip', 'data-bs-placement': 'top', title: 'Delete' },
         createElement('i', 'mdi mdi-delete text-dark table-icon'));
       enableTooltip(link);
       cell.appendChild(link);
     }
+    if (statusSwitch && canDo(item, statusSwitch.actions)) cell.appendChild(buildStatusSwitch(item));
     return cell;
   }
 
@@ -235,8 +252,29 @@ export function initMasterPage({
     });
   }
 
+  // ----- Status switch (Blade: confirm, toggle, success popup, reload; Cancel reloads too, so the switch goes back) -----
+  function initStatusSwitch() {
+    tableMount.addEventListener('click', async (event) => {
+      const toggle = event.target.closest(`.${STATUS_SWITCH_CLASS}`);
+      if (!toggle) return;
+      event.preventDefault();
+      if (!(await popup.confirm(statusSwitch.confirmText, statusSwitch.confirmButton))) { table.reload(); return; }
+      try {
+        const result = await service.toggleStatus(toggle.dataset.id);
+        const isActive = result && result.data === ACTIVE_STATUS;
+        toggle.checked = isActive;                              // the switch follows the server's answer
+        toggle.classList.toggle('checked', isActive);
+        await popup.success((result && result.message) || statusSwitch.successText);
+      } catch (error) {
+        reportError(error);
+      }
+      table.reload();
+    });
+  }
+
   if (editForm) initEditPanel();
   if (deletable) initDelete();
+  if (statusSwitch) initStatusSwitch();
   clearInvalidOnInput(addForm);
   addRows.reset();
   table.reload();

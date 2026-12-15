@@ -46,6 +46,7 @@ export const menuUrlMap = {
   '/etpl/fee-import': 'pages/fee-import/fee-import.html',
   '/etpl/course-master': 'pages/configurations/course-master.html',
   '/etpl/template-subcategory': 'pages/templates/template-subcategory.html',
+  '/etpl/module-tutorial': 'pages/module-tutorial/module-tutorial.html',
   '/etpl/message-sender-entity': 'pages/configurations/sender-entity.html',
   '/etpl/sms-template': 'pages/templates/sms-templates.html',
   '/etpl/document-header': 'pages/configurations/document-header.html',
