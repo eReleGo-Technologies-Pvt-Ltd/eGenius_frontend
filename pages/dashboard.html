@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="../assets/css/sidebar.css">
     <link rel="stylesheet" href="../assets/css/layout.css">
     <link rel="stylesheet" href="../assets/css/parsley.css">
+    <link rel="stylesheet" href="../assets/vendor/css/datatables.css">
 
     <!-- Plugin used by the Blade page: bootstrap-datetimepicker (month picker) -->
     <link rel="stylesheet" href="../assets/vendor/css/bootstrap-datetimepicker.min.css">
@@ -75,7 +76,7 @@
 
                     <div class="col-lg-3 col-sm-12">
                         <div class="mb-4 card blur rounded-2">
-                            <a class="text-secondary">
+                            <a class="text-secondary" href="transactions/transaction-list.html?type=totalPoAmount">
                                 <div class="p-4 card-body">
                                     <div class="row">
                                         <div class="col-sm-6">
@@ -101,7 +102,7 @@
 
                     <div class="col-lg-3 col-sm-12">
                         <div class="mb-4 card blur rounded-2">
-                            <a class="text-secondary">
+                            <a class="text-secondary" href="transactions/transaction-list.html?type=totalReceivedAmount">
                                 <div class="p-4 card-body">
                                     <div class="row">
                                         <div class="col-sm-6">
@@ -127,7 +128,7 @@
 
                     <div class="col-lg-3 col-sm-12">
                         <div class="mb-4 card blur rounded-2">
-                            <a class="text-secondary">
+                            <a class="text-secondary" href="transactions/transaction-list.html?type=totalPendingAmount">
                                 <div class="p-4 card-body">
                                     <div class="row">
                                         <div class="col-sm-6">
@@ -523,6 +524,244 @@
                         </a>
                     </div>
                 </div>
+
+                <!-- Monthly transaction overview block -->
+                <h6 class="text-dark">Monthly Transaction Overview</h6>
+                <div class="mt-4 row">
+                    <div class="form-floating form-group col-12 col-lg-3">
+                        <input type="text" class="form-control" id="monthYearPickerOfTransactionOverview" name="monthYearPickerOfTransactionOverview" placeholder="" autocomplete="off">
+                        <label for="monthYearPickerOfTransactionOverview">Select Month & Year</label>
+                    </div>
+
+                    <div class="form-group col-12 col-lg-3">
+                        <button class="btn btn-outline-success btn-overalldata m-0" id="overallTransactionData" type="button">
+                            <span id="spinnerTransaction" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" hidden></span>
+                            Overall Summary
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12 col-lg-12">
+                        <div class="card">
+                            <div class="pb-0 card-header">
+                                <div class="row">
+                                    <div class="col-12 col-lg-12">
+                                        <h6 class="mb-0" id="transactionOverviewHeading"></h6>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-12 col-lg-9 text-lg-start text-center">
+                                        <button type="submit" id="export_transaction_overview_btn" class="btn btn-info m-0 btn-sm rounded-1"><i class="mdi mdi-download icon-font align-middle"></i> Export To Excel</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-body position-relative">
+                                <div class="spinner-grow position-absolute top-50 start-50 translate-middle" role="status" id="tableSpinner" hidden>
+                                    <span class="sr-only">Loading...</span>
+                                </div>
+                                <div class="table-responsive" hidden id="transactionTableContainer">
+                                    <table class="table nowrap table-striped w-100 mt-4" id="monthlyTransactionOverviewTbl">
+                                        <thead class="bg-white thead-light">
+                                            <tr>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8">S.N.</th>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8">Business Associate</th>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8">Total Institution Count</th>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8">Total Due Amount</th>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8">Total Collection Amount</th>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8">Balance Amount</th>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8 text-center">Action</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+
+                                        </tbody>
+
+                                        <tfoot class="bg-success-light">
+                                            <tr>
+                                                <td colspan="2" class="text-end font-weight-bold">Grand Total:</td>
+                                                <td class="text-start font-weight-bold" id="totalInstitutionCount"></td>
+                                                <td class="text-end font-weight-bold" id="totalDue"></td>
+                                                <td class="text-end font-weight-bold" id="totalCollection"></td>
+                                                <td class="text-end font-weight-bold" id="totalBalance"></td>
+                                                <td class="text-center">
+                                                    <a href="#" class="" id="total_transaction_btn" data-bs-toggle="tooltip" data-bs-placement="top" title="View All Details">
+                                                        <i class="mdi mdi-view-list text-dark table-icon"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Offcanvas of associate transaction details -->
+                <div class="offcanvas offcanvas-end offcanvas_xxl" tabindex="-1" id="offcanvasRight" aria-labelledby="offcanvasRightLabel" data-bs-backdrop="static">
+                    <div class="offcanvas-header border-bottom">
+                        <h6 class="offcanvas-title text-capitalize" id="offcanvasRightLabel"></h6>
+                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                    </div>
+                    <div class="offcanvas-body">
+                        <div class="row pt-0 pb-3">
+                            <div class="col-12 col-lg-9 text-lg-start text-center">
+                                <button type="submit" id="export_associate_transaction_overview_btn" class="btn btn-info m-0 btn-sm rounded-1"><i class="mdi mdi-download icon-font align-middle"></i> Export To Excel</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table nowrap table-striped w-100 mt-4" id="transactionDetailsTable">
+                                <thead class="bg-white thead-light">
+                                    <tr>
+                                        <th class="text-xs text-secondary font-weight-bolder opacity-8">S.N.</th>
+                                        <th class="text-xs text-secondary font-weight-bolder opacity-8">Institute Name</th>
+                                        <th class="text-xs text-secondary font-weight-bolder opacity-8">Total Due Amount</th>
+                                        <th class="text-xs text-secondary font-weight-bolder opacity-8">Total Collection Amount</th>
+                                        <th class="text-xs text-secondary font-weight-bolder opacity-8">Balance Amount</th>
+                                        <th class="text-xs text-secondary font-weight-bolder opacity-8 text-center">Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="transactionDetailsTableBody">
+
+                                </tbody>
+
+                                <tfoot class="bg-success-light">
+                                    <tr>
+                                        <td></td>
+                                        <td class="text-end font-weight-bold">Grand Total:</td>
+                                        <td class="text-end font-weight-bold" id="totalDueOfAssociateTransaction"></td>
+                                        <td class="text-end font-weight-bold" id="totalCollectionOfAssociateTransaction"></td>
+                                        <td class="text-end font-weight-bold" id="totalBalanceOfAssociateTransaction"></td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly renewal overview block -->
+                <div class="mt-4 row">
+                    <h6 class="text-dark">Monthly Renewal Overview</h6>
+                    <div class="form-floating form-group col-12 col-lg-3">
+                        <input type="text" class="form-control" id="monthYearPickerOfRenewalOverview" name="monthYearPickerOfRenewalOverview" placeholder="" autocomplete="off">
+                        <label for="monthYearPickerOfRenewalOverview">Select Month & Year</label>
+                    </div>
+
+                    <div class="form-group col-12 col-lg-3">
+                        <button class="btn btn-outline-success btn-overalldata m-0" id="overallRenewalData" type="button">
+                            <span id="spinnerRenewal" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" hidden></span>
+                            Overall Summary
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12 col-lg-12">
+                        <div class="card">
+                            <div class="pb-0 card-header">
+                                <div class="row">
+                                    <div class="col-12 col-lg-12">
+                                        <h6 class="mb-0" id="renewalOverviewHeading"></h6>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-12 col-lg-9 text-lg-start text-center">
+                                        <button type="submit" id="export_renewal_overview_btn" class="btn btn-info m-0 btn-sm rounded-1"><i class="mdi mdi-download icon-font align-middle"></i> Export To Excel</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-body position-relative">
+                                <div class="spinner-grow position-absolute top-50 start-50 translate-middle" role="status" id="renewalTableSpinner" hidden>
+                                    <span class="sr-only">Loading...</span>
+                                </div>
+                                <div class="table-responsive" hidden id="renewalTableContainer">
+                                    <table class="table nowrap table-striped w-100 mt-4" id="monthlyRenewalOverviewTbl">
+                                        <thead class="bg-white thead-light">
+                                            <tr>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8">S.N.</th>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8">Business Associate</th>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8">Total Institution Count</th>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8">Total Due Amount</th>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8">Total Collection Amount</th>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8">Balance Amount</th>
+                                                <th class="text-xs text-secondary font-weight-bolder opacity-8 text-center">Action</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+
+                                        </tbody>
+
+                                        <tfoot class="bg-success-light">
+                                            <tr>
+                                                <td colspan="2" class="text-end font-weight-bold">Grand Total:</td>
+                                                <td class="text-start font-weight-bold" id="totalInstitutionCountOfRenewal"></td>
+                                                <td class="text-end font-weight-bold" id="totalDueOfRenewal"></td>
+                                                <td class="text-end font-weight-bold" id="totalCollectionOfRenewal"></td>
+                                                <td class="text-end font-weight-bold" id="totalBalanceOfRenewal"></td>
+                                                <td class="text-center">
+                                                    <a href="#" class="" id="total_renewal_btn" data-bs-toggle="tooltip" data-bs-placement="top" title="View All Details">
+                                                        <i class="mdi mdi-view-list text-dark table-icon"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Offcanvas of associate renewal details -->
+                <div class="offcanvas offcanvas-end offcanvas_xxl" tabindex="-1" id="offcanvasRightOfRenewal" aria-labelledby="offcanvasRightLabelOfRenewal" data-bs-backdrop="static">
+                    <div class="offcanvas-header border-bottom">
+                        <h6 class="offcanvas-title text-capitalize" id="offcanvasRightLabelOfRenewal"></h6>
+                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                    </div>
+                    <div class="offcanvas-body">
+                        <div class="row pt-0 pb-3">
+                            <div class="col-12 col-lg-9 text-lg-start text-center">
+                                <button type="submit" id="export_associate_renewal_overview_btn" class="btn btn-info m-0 btn-sm rounded-1"><i class="mdi mdi-download icon-font align-middle"></i> Export To Excel</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table nowrap table-striped w-100 mt-4" id="renewalDetailsTable">
+                                <thead class="bg-white thead-light">
+                                    <tr>
+                                        <th class="text-xs text-secondary font-weight-bolder opacity-8">S.N.</th>
+                                        <th class="text-xs text-secondary font-weight-bolder opacity-8">Institute Name</th>
+                                        <th class="text-xs text-secondary font-weight-bolder opacity-8">Total Due Amount</th>
+                                        <th class="text-xs text-secondary font-weight-bolder opacity-8">Total Collection Amount</th>
+                                        <th class="text-xs text-secondary font-weight-bolder opacity-8">Balance Amount</th>
+                                        <th class="text-xs text-secondary font-weight-bolder opacity-8 text-center">Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="renewalDetailsTableBody">
+
+                                </tbody>
+
+                                <tfoot class="bg-success-light">
+                                    <tr>
+                                        <td></td>
+                                        <td class="text-end font-weight-bold">Grand Total:</td>
+                                        <td class="text-end font-weight-bold" id="totalDueOfAssociateRenewalTransaction"></td>
+                                        <td class="text-end font-weight-bold" id="totalCollectionOfAssociateRenewalTransaction"></td>
+                                        <td class="text-end font-weight-bold" id="totalBalanceOfAssociateRenewalTransaction"></td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
     </template>
 
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
@@ -532,6 +771,8 @@
     <script src="../assets/vendor/js/moment.min.js"></script>
     <script src="../assets/vendor/js/bootstrap-datetimepicker.min.js"></script>
     <script src="../assets/vendor/js/chartjs.min.js"></script>
+    <script src="../assets/vendor/js/exceljs-regenerator-shim.js"></script>
+    <script src="../assets/vendor/js/exceljs.min.js"></script>
 
     <script type="module" src="../assets/js/app/presentation/guards/authGuard.js"></script>
     <script type="module" src="../assets/js/app/presentation/components/sidebar.js"></script>

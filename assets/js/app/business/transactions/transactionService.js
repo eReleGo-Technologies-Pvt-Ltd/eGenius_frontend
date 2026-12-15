@@ -46,7 +46,7 @@ function transactionOf(entry) {
 }
 
 // Blade: $ledgerDetail['formatedDate']->format('d-m-Y'); the API date-time starts with yyyy-MM-dd.
-function ledgerDate(dateTime) {
+export function ledgerDate(dateTime) {
   const match = ISO_DATE_PART.exec(text(dateTime));
   return match ? formatDisplayDate(match[1]).replace(/\//g, '-') : text(dateTime);
 }

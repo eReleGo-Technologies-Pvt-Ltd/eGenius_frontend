@@ -26,3 +26,24 @@ export function saveTableAsExcel(table, fileName) {
   const blob = new Blob([BYTE_ORDER_MARK, new XMLSerializer().serializeToString(copy)], { type: EXCEL_MIME_TYPE });
   saveBlob(blob, `${fileName || EXCEL_FALLBACK_NAME}${EXCEL_EXTENSION}`);
 }
+
+// The Blade's ExcelJS export (exportTransactionOverviewToExcel and the three like it): the header text and every row of a createDataTable list
+// (search and paging ignored), only the listed columns, as cell text without markup, in one sheet with thin black borders.
+// ExcelJS is the vendored assets/vendor/js/exceljs.min.js (window.ExcelJS). fileName includes the extension.
+const XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const XLSX_SHEET_NAME = 'Sheet1';
+const THIN_BLACK_LINE = { style: 'thin', color: { argb: '000000' } };
+const THIN_BLACK_BORDER = { top: THIN_BLACK_LINE, left: THIN_BLACK_LINE, bottom: THIN_BLACK_LINE, right: THIN_BLACK_LINE };
+
+export async function saveTableAsXlsx(dataTable, columnIndexes, fileName) {
+  if (!window.ExcelJS) throw new Error('The Excel export is not available. Please reload the page.');
+  const pick = (cells) => columnIndexes.map((index) => cells[index]);
+  const rows = (await dataTable.renderAllRows()).map((row) => pick([...row.cells].map((cell) => cell.textContent.trim())));
+  const workbook = new window.ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet(XLSX_SHEET_NAME);
+  worksheet.addRows([pick(dataTable.headerTexts()), ...rows]);
+  worksheet.eachRow({ includeEmpty: true }, (row) => {
+    row.eachCell({ includeEmpty: true }, (cell) => { cell.border = THIN_BLACK_BORDER; });
+  });
+  saveBlob(new Blob([await workbook.xlsx.writeBuffer()], { type: XLSX_MIME_TYPE }), fileName);
+}

@@ -14,6 +14,10 @@ import { createElement, h } from './dom.js';
 //   });
 //   table.reload();
 //
+// table (optional): a <table> that is already in the page (its <thead> with one <th> per column, its <tbody> and <tfoot>, its id) instead of a generated one;
+// it is moved into the table's wrapper inside `mount` (mount = the element that holds the table). The returned destroy() puts it back, empty, so the
+// same markup can be filled again (the Blade destroys and rebuilds its DataTable on every open).
+//
 // Responsive (default): like the DataTables "responsive" plugin, columns that do not fit are hidden from the right
 // (the first two stay) and every row gets a "+" button in its first cell that opens a detail row with the hidden values.
 // There is no horizontal scrollbar. The first column is expected to be the serial number.
@@ -26,7 +30,7 @@ const HIDDEN_CLASS = 'dtr-hidden';
 const HEADER_CLASS = 'text-xs text-secondary font-weight-bolder opacity-8';
 
 // initialSort (optional): { key, direction } order used before the user clicks a header (sent as query.sort, shown on the header arrow).
-export function createDataTable({ mount, columns, load, renderRow, searchPlaceholder = 'Search', emptyText = 'No data available in table', onError = () => {}, responsive = true, pageSize = PAGE_SIZES[0], initialSort = null }) {
+export function createDataTable({ mount, columns, load, renderRow, searchPlaceholder = 'Search', emptyText = 'No data available in table', onError = () => {}, responsive = true, pageSize = PAGE_SIZES[0], initialSort = null, table = null }) {
   const state = { page: 0, size: pageSize, search: '', sort: initialSort, totalElements: 0, totalPages: 0, requestId: 0 };
 
   // ----- header, body, controls -----
@@ -34,12 +38,13 @@ export function createDataTable({ mount, columns, load, renderRow, searchPlaceho
     PAGE_SIZES.map((size) => createElement('option', '', String(size))));
   sizeSelect.value = String(pageSize);
   const searchInput = h('input', 'form-control form-control-sm', { type: 'search', placeholder: searchPlaceholder, 'aria-label': 'Search' });
-  const tableBody = createElement('tbody');
+  const tableBody = table ? table.tBodies[0] : createElement('tbody');
   const info = h('div', 'dataTables_info', { role: 'status', 'aria-live': 'polite' });
   const pagination = createElement('ul', 'pagination');
 
-  const headerCells = columns.map((column) => {
-    const cell = h('th', `${HEADER_CLASS} ${column.className || ''} ${column.sortKey ? 'sorting' : 'sorting_disabled'}`, {}, column.label);
+  const headerCells = columns.map((column, index) => {
+    const cell = table ? table.tHead.rows[0].cells[index] : h('th', '', {}, column.label);
+    cell.className = `${HEADER_CLASS} ${column.className || ''} ${column.sortKey ? 'sorting' : 'sorting_disabled'}`;
     if (column.sortKey) {
       cell.tabIndex = 0;
       cell.addEventListener('click', () => toggleSort(column.sortKey));
@@ -47,12 +52,12 @@ export function createDataTable({ mount, columns, load, renderRow, searchPlaceho
     }
     return cell;
   });
-  const tableElement = h('table', 'table nowrap w-100 table-striped mt-4');
-  const headerRow = h('tr', '', {}, headerCells);
+  const tableElement = table || h('table', 'table nowrap w-100 table-striped mt-4');
 
   const gridColumn = (size, ...children) => h('div', `col-sm-12 col-md-${size}`, {}, children);
-  mount.className = 'dataTables_wrapper dt-bootstrap4 no-footer';
-  mount.append(
+  const root = table ? createElement('div') : mount;
+  root.className = 'dataTables_wrapper dt-bootstrap4 no-footer';
+  root.append(
     h('div', 'row', {},
       gridColumn(6, h('div', 'dataTables_length', {}, h('label', '', {}, 'Show ', sizeSelect, ' entries'))),
       gridColumn(6, h('div', 'dataTables_filter', {}, h('label', '', {}, 'Search:', searchInput)))),
@@ -63,7 +68,8 @@ export function createDataTable({ mount, columns, load, renderRow, searchPlaceho
       gridColumn(7, h('div', 'dataTables_paginate paging_simple_numbers', {}, pagination))),
   );
 
-  tableElement.append(h('thead', 'bg-white thead-light', {}, headerRow), tableBody);
+  if (table) mount.append(root);
+  else tableElement.append(h('thead', 'bg-white thead-light', {}, h('tr', '', {}, headerCells)), tableBody);
 
   // ----- responsive columns -----
   const wrapper = tableElement.parentElement;
@@ -124,10 +130,9 @@ export function createDataTable({ mount, columns, load, renderRow, searchPlaceho
     firstCell.prepend(control);
   }
 
-  if (responsive) {
-    let resizeTimer = null;
-    window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fitColumns, 100); });
-  }
+  let resizeTimer = null;
+  const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fitColumns, 100); };
+  if (responsive) window.addEventListener('resize', onResize);
 
   // ----- rendering -----
   function showMessage(text) {
@@ -220,5 +225,25 @@ export function createDataTable({ mount, columns, load, renderRow, searchPlaceho
     searchTimer = setTimeout(() => { state.search = searchInput.value.trim(); state.page = 0; reload(); }, SEARCH_DELAY_MS);
   });
 
-  return { reload, goToFirstPage: () => { state.page = 0; return reload(); } };
+  // Stops this table (pending answers, timers, resize listener) and, for a `table` option, puts the markup back in `mount`, emptied.
+  function destroy() {
+    state.requestId += 1;
+    clearTimeout(searchTimer);
+    clearTimeout(resizeTimer);
+    window.removeEventListener('resize', onResize);
+    if (!table) return;
+    tableBody.replaceChildren();
+    root.remove();
+    mount.append(tableElement);
+  }
+
+  // For an export (saveTableAsXlsx): the header texts, and every row of the list as rendered <tr> elements, ignoring search, order and paging.
+  // Needs a `load` that answers any page size (the client-side lists do; an API-paged list is capped by its API).
+  const headerTexts = () => headerCells.map((cell) => cell.textContent.trim());
+  async function renderAllRows() {
+    const data = (await load({ page: 0, size: Number.MAX_SAFE_INTEGER })) || {};
+    return (data.content || []).map((row, index) => renderRow(row, index + 1));
+  }
+
+  return { reload, destroy, headerTexts, renderAllRows, goToFirstPage: () => { state.page = 0; return reload(); } };
 }
