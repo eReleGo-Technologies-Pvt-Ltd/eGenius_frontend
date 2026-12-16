@@ -6,14 +6,14 @@ const headingField = { name: 'name', label: 'Fee Heading', inputName: 'feeHeadin
 
 initMasterPage({
   service: feeHeadingService,
-  noun: 'Fee Heading',
+  noun: 'Fee Heading', columnWidths: [5, 42, 43, 10], inMemory: true,
   deletable: true,
   idInputName: 'fee_heading_id',
   fields: [{ name: 'feeCategoryId', label: 'Fee Category', kind: 'select', inputName: 'fee_category' }, { ...headingField, name: 'names' }],
   editFields: [headingField],
   editValues: (item) => ({ fee_category: item.feeCategory }),
   columns: [
-    { label: 'Fee Category', text: (item) => item.feeCategory },           // the API sorts by name or createdAt only
+    { label: 'Fee Category', sortKey: 'feeCategory', text: (item) => item.feeCategory },   // the API sorts by name or createdAt only, so this list sorts in the browser
     { label: 'Fee Heading', sortKey: 'name', text: (item) => item.name },
   ],
 });

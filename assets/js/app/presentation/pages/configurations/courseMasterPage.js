@@ -12,7 +12,7 @@ const fields = [
 
 initMasterPage({
   service: courseMasterService,
-  noun: 'Course',
+  noun: 'Course', columnWidths: [5, 21, 16, 16, 16, 16, 10], inMemory: true,
   fields,
   keepRowIds: true,
   deletable: true,

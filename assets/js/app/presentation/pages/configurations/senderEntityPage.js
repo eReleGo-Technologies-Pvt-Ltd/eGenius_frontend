@@ -9,7 +9,7 @@ const fields = [
 // The Blade hides the delete button here (commented out) and its list cells do not wrap text; the API has DELETE, so we show the button.
 initMasterPage({
   service: senderEntityService,
-  noun: 'Sender & Entity Id',
+  noun: 'Sender & Entity Id', columnWidths: [5, 42, 43, 10],
   deletable: true,
   fields,
   keepRowIds: true,

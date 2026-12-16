@@ -13,7 +13,7 @@ const defaultYearBadge = ({ defaultYear }) => (defaultYear
 
 initMasterPage({
   service: academicYearMappingService,
-  noun: 'Academic Year Mapping',
+  noun: 'Academic Year Mapping', columnWidths: [5, 35, 25, 25, 10], inMemory: true,
   deletable: true,
   fields: [institutionField, academicYearField, defaultYearField],
   editFields: [academicYearField, defaultYearField],
@@ -23,6 +23,6 @@ initMasterPage({
   columns: [
     { label: 'Institute', sortKey: 'institutionName', text: (item) => item.institutionName },      // TODO(UNVERIFIED): sortable field names
     { label: 'Academic Year', sortKey: 'academicYearName', text: (item) => item.academicYearName },
-    { label: 'Default Year', sortKey: 'defaultYear', node: defaultYearBadge },
+    { label: 'Default Year', sortKey: 'defaultYear', node: defaultYearBadge, text: (item) => (item.defaultYear ? 'Yes' : 'No') },
   ],
 });

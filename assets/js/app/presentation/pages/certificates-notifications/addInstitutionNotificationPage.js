@@ -1,4 +1,4 @@
-import { ACCESS_CHOICES, ACCESS_YES, READ_RECIPIENT_CHOICES, READ_RECIPIENT_YES, institutionNotificationService } from '../../../business/certificates-notifications/institutionNotificationService.js';
+import { ACCESS_CHOICES, ACCESS_NO, ACCESS_YES, READ_RECIPIENT_CHOICES, READ_RECIPIENT_YES, institutionNotificationService } from '../../../business/certificates-notifications/institutionNotificationService.js';
 import { pageUrl } from '../../../core/config.js';
 import { clearInvalidOnInput, setBusy, validateRequired } from '../../../core/formUtils.js';
 import { createAttachmentDropzone } from '../../components/fileDropzone.js';
@@ -36,9 +36,10 @@ function setRequired(select, isRequired) {
 }
 
 function updateCommentsAccess() {
-  const showUsers = elements.read_recipient.value === READ_RECIPIENT_YES && elements.access_for_comments.value === ACCESS_YES;
-  setVisible(commentsContainer, showUsers);
-  setRequired(commentUsersSelect, showUsers);
+  // As on the Blade page: the comment users show whenever the read recipient is YES, unless comments are set to NO; they are required only when comments are YES.
+  const hasAccess = elements.read_recipient.value === READ_RECIPIENT_YES;
+  setVisible(commentsContainer, hasAccess && elements.access_for_comments.value !== ACCESS_NO);
+  setRequired(commentUsersSelect, hasAccess && elements.access_for_comments.value === ACCESS_YES);
 }
 
 function updateReadRecipientAccess() {
@@ -59,11 +60,9 @@ function fillDropdown(select, options) {
 
 function fillChoices() {
   fillSelectOptions(elements.read_recipient, READ_RECIPIENT_CHOICES);
-  elements.read_recipient.value = READ_RECIPIENT_YES;                 // the Blade selects YES in all four
-  [elements.access_for_like, elements.access_for_unlike, elements.access_for_comments].forEach((select) => {
-    fillSelectOptions(select, ACCESS_CHOICES);
-    select.value = ACCESS_YES;
-  });
+  // Nothing is preselected, as on the live Blade page: Access for Read Recipient shows its title, the access row stays hidden until YES is chosen,
+  // and Like / Unlike / Comments then show their titles until a choice is made (all required).
+  [elements.access_for_like, elements.access_for_unlike, elements.access_for_comments].forEach((select) => fillSelectOptions(select, ACCESS_CHOICES));
   updateReadRecipientAccess();
   enhanceSelectPickers(form);
 }

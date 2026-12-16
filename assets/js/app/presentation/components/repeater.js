@@ -23,10 +23,10 @@ export function createRepeater({ container, template, onRowAdded = () => {}, sta
     const removeButton = row.querySelector('[data-action="remove-row"]');
     if (isAddedRow) {
       if (addButton) addButton.remove();
-      if (removeButton) { removeButton.id = String(count); removeButton.parentElement.className = addedRowActionsClass; }
+      if (removeButton) { removeButton.hidden = false; removeButton.id = String(count); removeButton.parentElement.className = addedRowActionsClass; }   // templates may mark the "x" hidden (the first row never shows it)
     } else {
       if (removeButton) removeButton.remove();
-      if (addButton) addButton.id = FIRST_ROW_ADD_BUTTON_ID;
+      if (addButton) { addButton.hidden = false; addButton.id = FIRST_ROW_ADD_BUTTON_ID; }
     }
     container.appendChild(row);
     onRowAdded(row, { count, isAddedRow });

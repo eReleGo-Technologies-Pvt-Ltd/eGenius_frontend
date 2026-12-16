@@ -51,9 +51,17 @@ const ERROR_LIST_CLASS = 'parsley-errors-list';
 // its bootstrap-select wrapper, or the Dropify box of a file input.
 const messageAnchor = (field) => field.closest('.bootstrap-select') || field.closest('.dropify-wrapper') || field;
 
+// A rich-text box (its textarea is hidden by the editor) shows the message in the container the page names, like Parsley's errors-container
+// (data-parsley-errors-container=".contentError"), which sits under the editor.
+const errorsContainer = (field) => {
+  const selector = field.tagName === 'TEXTAREA' ? field.dataset.parsleyErrorsContainer : null;
+  return selector ? (field.form || document).querySelector(selector) : null;
+};
+
 function showRequiredMessage(field, message = REQUIRED_MESSAGE) {
   const anchor = messageAnchor(field);
-  const existing = anchor.nextElementSibling;
+  const container = errorsContainer(field);
+  const existing = container ? container.querySelector(':scope > .' + ERROR_LIST_CLASS) : anchor.nextElementSibling;
   if (existing && existing.classList.contains(ERROR_LIST_CLASS)) existing.remove();
   const list = document.createElement('ul');
   list.className = `${ERROR_LIST_CLASS} filled`;
@@ -61,11 +69,12 @@ function showRequiredMessage(field, message = REQUIRED_MESSAGE) {
   item.className = 'parsley-required';
   item.textContent = message;
   list.appendChild(item);
-  anchor.insertAdjacentElement('afterend', list);
+  if (container) container.appendChild(list); else anchor.insertAdjacentElement('afterend', list);
 }
 
 function clearRequiredMessage(field) {
-  const next = messageAnchor(field).nextElementSibling;
+  const container = errorsContainer(field);
+  const next = container ? container.querySelector(':scope > .' + ERROR_LIST_CLASS) : messageAnchor(field).nextElementSibling;
   if (next && next.classList.contains(ERROR_LIST_CLASS)) next.remove();
 }
 

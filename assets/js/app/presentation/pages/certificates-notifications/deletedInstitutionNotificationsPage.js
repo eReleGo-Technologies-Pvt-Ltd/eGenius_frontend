@@ -9,6 +9,7 @@ initTemplateList({
   mountId: 'notificationTable',
   noun: 'notification',
   withActions: false,
+  columnWidths: [5, 55, 40],                              // no Blade widths for this three-column list: fixed so the columns stay put when sorting
   columns: [
     { label: 'Title', sortKey: 'title', wrap: true, text: (item) => item.title },
     { label: 'Date and Time', sortKey: 'createdAt', wrap: true, text: (item) => formatDisplayDateTime(item.createdAt) },

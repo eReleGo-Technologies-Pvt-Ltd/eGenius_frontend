@@ -24,14 +24,16 @@ import { createElement, h } from './dom.js';
 
 const PAGE_SIZES = [10, 25, 50, 100];     // the API allows at most 100 rows per page
 const SEARCH_DELAY_MS = 300;
+const PARALLEL_PAGES = 5;                  // in-memory tables: pages fetched at the same time
 const PAGES_AROUND_CURRENT = 1;
 const MIN_VISIBLE_COLUMNS = 2;
 const HIDDEN_CLASS = 'dtr-hidden';
 const HEADER_CLASS = 'text-xs text-secondary font-weight-bolder opacity-8';
 
 // initialSort (optional): { key, direction } order used before the user clicks a header (sent as query.sort, shown on the header arrow).
-export function createDataTable({ mount, columns, load, renderRow, searchPlaceholder = 'Search', emptyText = 'No data available in table', onError = () => {}, responsive = true, pageSize = PAGE_SIZES[0], initialSort = null, table = null }) {
+export function createDataTable({ mount, columns, load, renderRow, searchPlaceholder = 'Search', emptyText = 'No data available in table', onError = () => {}, responsive = true, pageSize = PAGE_SIZES[0], initialSort = null, table = null, inMemory = false, columnWidths = null }) {
   const state = { page: 0, size: pageSize, search: '', sort: initialSort, totalElements: 0, totalPages: 0, requestId: 0 };
+  let allRows = null;                              // inMemory tables: every row, fetched once
 
   // ----- header, body, controls -----
   const sizeSelect = h('select', 'custom-select custom-select-sm form-control form-control-sm', { 'aria-label': 'Entries per page' },
@@ -45,6 +47,11 @@ export function createDataTable({ mount, columns, load, renderRow, searchPlaceho
   const headerCells = columns.map((column, index) => {
     const cell = table ? table.tHead.rows[0].cells[index] : h('th', '', {}, column.label);
     cell.className = `${HEADER_CLASS} ${column.className || ''} ${column.sortKey ? 'sorting' : 'sorting_disabled'}`;
+    if (column.sortKey) {                          // the label sits in its own span so the sort arrow can be placed next to it
+      const label = h('span', 'dt-sort-label');
+      label.append(...cell.childNodes);
+      cell.append(label);
+    }
     if (column.sortKey) {
       cell.tabIndex = 0;
       cell.addEventListener('click', () => toggleSort(column.sortKey));
@@ -52,7 +59,11 @@ export function createDataTable({ mount, columns, load, renderRow, searchPlaceho
     }
     return cell;
   });
-  const tableElement = table || h('table', 'table nowrap w-100 table-striped mt-4');
+  const tableElement = table || h('table', 'table dataTable nowrap w-100 table-striped mt-4 no-footer');   // "dataTable" carries the sort-arrow CSS (table.dataTable thead .sorting:before)
+  if (columnWidths && columnWidths.length === columns.length) {                              // like the Blade's DataTables "columns": [{width}]; fixed widths stop the columns shifting when the rows change
+    tableElement.style.tableLayout = 'fixed';
+    headerCells.forEach((cell, index) => { cell.style.width = `${columnWidths[index]}%`; });
+  }
 
   const gridColumn = (size, ...children) => h('div', `col-sm-12 col-md-${size}`, {}, children);
   const root = table ? createElement('div') : mount;
@@ -161,7 +172,7 @@ export function createDataTable({ mount, columns, load, renderRow, searchPlaceho
       event.preventDefault();
       if (disabled || active) return;
       state.page = targetPage;
-      reload();
+      refresh();
     });
     return h('li', `paginate_button page-item ${className} ${active ? 'active' : ''} ${disabled ? 'disabled' : ''}`, {}, link);
   }
@@ -181,15 +192,49 @@ export function createDataTable({ mount, columns, load, renderRow, searchPlaceho
     pagination.replaceChildren(...items);
   }
 
+  // ----- in-memory mode (a small list the API cannot sort or search by every column): fetch all rows, then search, sort and page here -----
+  const cellText = (column, row) => String(column.value ? column.value(row) : '').toLowerCase();
+
+  const sortOf = (column, row) => (column.sortValue || column.value || (() => ''))(row) ?? '';   // sortValue = the raw value when the shown text sorts wrongly (dates)
+
+  // The first answer tells how many pages there are; the others are asked together (5 at a time), not one after another.
+  async function fetchAllRows() {
+    const pageSize = PAGE_SIZES[PAGE_SIZES.length - 1];
+    const first = (await load({ page: 0, size: pageSize })) || {};
+    const rows = [...(first.content || [])];
+    const rest = Array.from({ length: Math.max((first.totalPages || 0) - 1, 0) }, (_, index) => index + 1);
+    for (let start = 0; start < rest.length; start += PARALLEL_PAGES) {
+      const answers = await Promise.all(rest.slice(start, start + PARALLEL_PAGES).map((page) => load({ page, size: pageSize })));
+      answers.forEach((answer) => rows.push(...((answer && answer.content) || [])));
+    }
+    return rows;
+  }
+
+  async function sliceOfAllRows() {
+    if (!allRows) allRows = await fetchAllRows();
+    let rows = allRows;
+    if (state.search) {
+      const needle = state.search.toLowerCase();
+      rows = rows.filter((row) => columns.some((column) => cellText(column, row).includes(needle)));
+    }
+    if (state.sort) {
+      const column = columns.find((candidate) => candidate.sortKey === state.sort.key);
+      const sign = state.sort.direction === 'desc' ? -1 : 1;
+      const compare = (x, y) => (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).toLowerCase().localeCompare(String(y).toLowerCase(), undefined, { numeric: true }));
+      rows = [...rows].sort((a, b) => sign * compare(sortOf(column, a), sortOf(column, b)));
+    }
+    const start = state.page * state.size;
+    return { content: rows.slice(start, start + state.size), totalElements: rows.length, totalPages: Math.ceil(rows.length / state.size) };
+  }
   // ----- data -----
-  async function reload() {
+  async function refresh() {
     const requestId = ++state.requestId;           // ignore answers that arrive after a newer request
     showMessage('Loading…');
     const query = { page: state.page, size: state.size };
     if (state.search) query.search = state.search;
     if (state.sort) query.sort = `${state.sort.key},${state.sort.direction}`;
     try {
-      const data = (await load(query)) || {};
+      const data = inMemory ? await sliceOfAllRows() : ((await load(query)) || {});
       if (requestId !== state.requestId) return;
       const rows = data.content || [];
       state.totalElements = data.totalElements || 0;
@@ -214,15 +259,15 @@ export function createDataTable({ mount, columns, load, renderRow, searchPlaceho
     const ascending = !(state.sort && state.sort.key === sortKey && state.sort.direction === 'asc');
     state.sort = { key: sortKey, direction: ascending ? 'asc' : 'desc' };
     state.page = 0;
-    reload();
+    refresh();
   }
 
-  sizeSelect.addEventListener('change', () => { state.size = Number(sizeSelect.value); state.page = 0; reload(); });
+  sizeSelect.addEventListener('change', () => { state.size = Number(sizeSelect.value); state.page = 0; refresh(); });
 
   let searchTimer = null;
   searchInput.addEventListener('input', () => {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => { state.search = searchInput.value.trim(); state.page = 0; reload(); }, SEARCH_DELAY_MS);
+    searchTimer = setTimeout(() => { state.search = searchInput.value.trim(); state.page = 0; refresh(); }, SEARCH_DELAY_MS);
   });
 
   // Stops this table (pending answers, timers, resize listener) and, for a `table` option, puts the markup back in `mount`, emptied.
@@ -245,5 +290,6 @@ export function createDataTable({ mount, columns, load, renderRow, searchPlaceho
     return (data.content || []).map((row, index) => renderRow(row, index + 1));
   }
 
-  return { reload, destroy, headerTexts, renderAllRows, goToFirstPage: () => { state.page = 0; return reload(); } };
+  // reload() is for the page after an add, edit or delete: in-memory tables fetch their rows again; the controls above only re-slice the rows they hold.
+  return { reload: () => { allRows = null; return refresh(); }, destroy, headerTexts, renderAllRows, goToFirstPage: () => { allRows = null; state.page = 0; return refresh(); } };
 }

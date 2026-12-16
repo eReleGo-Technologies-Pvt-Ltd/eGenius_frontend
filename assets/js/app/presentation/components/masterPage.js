@@ -25,7 +25,9 @@ const STATUS_SWITCH_CLASS = 'change_status';
 // panel uses another name (label[] in the add rows, label in the edit panel) and addedRowTitle (the Blade's JavaScript gives the select of an added row another title).
 // A column may set node(item) (returns the element shown in the cell, e.g. a badge) instead of text(item).
 // Page differences: no #masterRowTemplate = the add form is a single form (no + / x buttons); no #editForm = no edit panel;
-// deletable: true adds the Blade's delete icon (confirm, DELETE, server message); keepRowIds: true keeps the input ids of the first row in added rows
+// columnWidths: percentages of the S.N., data and Action columns (the Blade's DataTables "columns" widths).
+// inMemory: true loads every row once and searches, sorts and pages in the browser, like the Blade's DataTables (for a small list whose
+// columns the API cannot all sort); deletable: true adds the Blade's delete icon (confirm, DELETE, server message); keepRowIds: true keeps the input ids of the first row in added rows
 // (the Blade's JavaScript does); idInputName: name of the hidden id input of the edit form (default id);
 // editValues(item): values of the edit form by input name, over the defaults (item[field]); deleteClass: class of the delete link (the Blade's own, default 'ms-2 delete').
 // statusSwitch: { title, confirmText, confirmButton, successText, actions } adds the Blade's Active / Inactive switch after the icons (shown when the row has no
@@ -33,6 +35,7 @@ const STATUS_SWITCH_CLASS = 'change_status';
 export function initMasterPage({
   service, noun, fields, columns = null, editFields = fields, canEdit = () => true, noActionText = '',
   deletable = false, keepRowIds = false, idInputName = 'id', editValues = () => ({}), deleteClass = 'ms-2 delete', statusSwitch = null,
+  inMemory = false, columnWidths = null,
 }) {
   const addForm = document.getElementById('masterForm');
   const repeater = document.getElementById('repeater');
@@ -182,11 +185,13 @@ export function initMasterPage({
     mount: tableMount,
     columns: [
       { label: 'S.N.' },
-      ...listColumns.map(({ label, sortKey }) => ({ label, sortKey })),
+      ...listColumns.map(({ label, sortKey, text, sortValue }) => ({ label, sortKey, value: text, sortValue })),
       { label: 'Action', className: 'text-center' },
     ],
     load: (query) => service.list(query),
     renderRow: buildRow,
+    inMemory,
+    columnWidths,
     searchPlaceholder: noun,
     emptyText: `No ${noun.toLowerCase()} found.`,
     onError: reportError,

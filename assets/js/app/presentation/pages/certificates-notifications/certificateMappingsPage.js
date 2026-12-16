@@ -5,7 +5,7 @@ import { initTemplateList } from '../templates/templateListPage.js';
 initTemplateList({
   service: certificateMappingService,
   mountId: 'certificateMappingTable',
-  noun: 'certificate mapping',
+  noun: 'certificate mapping', columnWidths: [5, 40, 40, 15], inMemory: true,
   viewPage: 'pages/certificates-notifications/edit-institution-certificate-mapping.html',
   columns: [
     { label: 'Institution', sortKey: 'institutionName', wrap: true, text: (item) => item.institutionName },

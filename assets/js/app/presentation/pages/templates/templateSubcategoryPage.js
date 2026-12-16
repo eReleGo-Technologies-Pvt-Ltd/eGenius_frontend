@@ -10,13 +10,13 @@ const fields = [
 
 initMasterPage({
   service: templateSubcategoryService,
-  noun: 'Template Subcategory',
+  noun: 'Template Subcategory', columnWidths: [5, 35, 25, 25, 10],
   fields,
   keepRowIds: true,
   deletable: true,
   idInputName: 'template_subcategory_id',
   columns: [
-    { label: 'Template Category', sortKey: 'categoryName', text: (item) => item.categoryName },      // TODO(UNVERIFIED): sortable field names
+    { label: 'Template Category', text: (item) => item.categoryName },      // The API sorts subcategories only by label, displayName and createdAt (its 400 message lists them)
     { label: 'Label', sortKey: 'label', text: (item) => item.label },
     { label: 'Display Name', sortKey: 'displayName', text: (item) => item.displayName },
   ],
