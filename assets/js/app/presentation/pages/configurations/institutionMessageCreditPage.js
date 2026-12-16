@@ -33,15 +33,17 @@ const buildRow = (item, serialNumber) => h('tr', '', {},
 
 createDataTable({
   mount: document.getElementById('creditHistoryTable'),
+  // The API history list has no search, so the history is loaded whole and searched here (value = the text shown in the cell), like the Blade.
   columns: [
     { label: 'S.N.' },
-    { label: 'Number Of Credits' },
-    { label: 'Credit Type' },
-    { label: 'Received on' },
-    { label: 'Amount' },
-    { label: 'Narration' },
-    { label: 'Transaction Id' },
+    { label: 'Number Of Credits', value: (item) => formatCount(item.creditNumbers) },
+    { label: 'Credit Type', value: (item) => item.creditType || EMPTY },
+    { label: 'Received on', value: (item) => item.receivedOn || EMPTY },
+    { label: 'Amount', value: (item) => (item.amount ?? EMPTY) },
+    { label: 'Narration', value: (item) => item.narration || EMPTY },
+    { label: 'Transaction Id', value: (item) => item.transactionId || EMPTY },
   ],
+  inMemory: true,
   load,
   renderRow: buildRow,
   searchPlaceholder: 'Search',

@@ -57,8 +57,9 @@ function addedMessage({ created, messages }) {
   return messages[0] || 'Role added successfully.';
 }
 
-function summarize({ created, failed }) {
-  const problems = failed.map((item) => `Row ${item.row}: ${item.message}`).join(' ');
+// "Row n:" is only shown when several rows were submitted (as in the Blade, a single duplicate just says "This data already exists!").
+function summarize({ created, failed }, rowCount) {
+  const problems = failed.map((item) => (item.row && rowCount > 1 ? `Row ${item.row}: ${item.message}` : item.message)).join(' ');
   return created ? `${created} role(s) added. ${problems}`.trim() : problems;
 }
 
@@ -74,8 +75,9 @@ roleForm.addEventListener('submit', async (event) => {
   if (!validateRequired(roleForm)) return;
   setBusy(saveButton, true, 'Submitting...');
   let result;
+  const rowValues = readRows();
   try {
-    result = await serviceRoleService.createMany(readRows());
+    result = await serviceRoleService.createMany(rowValues);
   } finally {
     setBusy(saveButton, false);                   // release the button now: the popup below waits for the user to press OK
   }
@@ -83,7 +85,8 @@ roleForm.addEventListener('submit', async (event) => {
   if (!result.failed.length) {
     await popup.success(addedMessage(result));
   } else {
-    await (result.created ? popup.warning : popup.error)(summarize(result));
+    const onlyConflicts = result.failed.every((item) => item.status === CONFLICT_STATUS);   // "already exists" is a warning, as in the Blade
+    await (result.created || onlyConflicts ? popup.warning : popup.error)(summarize(result, rowValues.length));
   }
 });
 
@@ -117,6 +120,7 @@ const roleTable = createDataTable({
     { label: 'Role Label', sortKey: 'label' },
     { label: 'Action', className: 'text-center' },
   ],
+  columnWidths: [5, 42, 43, 10],                       // the Blade's column widths
   load: (query) => serviceRoleService.list(query),
   renderRow: buildRow,
   searchPlaceholder: 'Role',

@@ -25,10 +25,11 @@ const permissionTable = createDataTable({
   mount: document.getElementById('permissionTable'),
   columns: [
     { label: 'S.N.', className: 'permission-col-number' },
-    { label: 'Role', sortKey: 'roleName', className: 'permission-col-role' },
-    { label: 'Module', sortKey: 'modules', className: 'permission-col-module' },
+    { label: 'Role', sortKey: 'roleName', value: (item) => item.roleName, className: 'permission-col-role' },
+    { label: 'Module', sortKey: 'modules', value: (item) => item.modules, className: 'permission-col-module' },
     { label: 'Action', className: 'permission-col-action' },
   ],
+  inMemory: true,                                   // the API documents no sort or search for this list: load it whole, sort and search here
   load: (query) => serviceModulePermissionService.list(query),
   renderRow: buildRow,
   searchPlaceholder: 'Role',
