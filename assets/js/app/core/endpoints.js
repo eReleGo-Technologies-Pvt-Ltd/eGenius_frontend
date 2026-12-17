@@ -154,6 +154,19 @@ export const ENDPOINTS = Object.freeze({
     MODULE_USAGE_OF: (institutionId) => `/reports/etpl/module-usage/${institutionId}`,
   }),
 
+  // Student Counts (Laravel /etpl/student-counts and /etpl/view-student-counts)
+  STUDENT_COUNT: Object.freeze({
+    FILTERS: '/student-counts/etpl',
+    OVERALL: '/student-counts/etpl/overall',
+    INSTITUTIONS: '/student-counts/etpl/institutions',
+    CONTRACT_YEARS: '/student-counts/etpl/contract-years',
+    INSTITUTION_WISE: '/student-counts/etpl/institution-wise',
+    MONTHS: (organizationId, institutionId, contractYear) =>
+      `/student-counts/etpl/${encodeURIComponent(organizationId)}/${encodeURIComponent(institutionId)}/${encodeURIComponent(contractYear)}/months`,
+    DAYS: (organizationId, institutionId, contractYear, month) =>
+      `/student-counts/etpl/${encodeURIComponent(organizationId)}/${encodeURIComponent(institutionId)}/${encodeURIComponent(contractYear)}/months/${encodeURIComponent(month)}`,
+  }),
+
   // Certificates / Notifications
   CERTIFICATE_MAPPING: Object.freeze({
     BASE: '/institution-certificate-mappings/etpl',

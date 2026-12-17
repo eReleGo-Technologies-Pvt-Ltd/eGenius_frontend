@@ -1,0 +1,4 @@
+/* Student Counts: the eye icon of a row is clickable (the Blade's style="cursor: pointer;"). */
+.view-monthly-counts {
+    cursor: pointer;
+}

@@ -63,6 +63,26 @@ export function enhanceSelectPickers(container) {
   if ($ && $.fn.selectpicker) $(container).find('.selectpicker').selectpicker().selectpicker('refresh');
 }
 
+// Redraws a bootstrap-select dropdown after its options or choice were changed in code (no change event is fired).
+export function refreshSelectPicker(select) {
+  const $ = jquery();
+  if ($ && $.fn.selectpicker) $(select).selectpicker('refresh');
+}
+
+// Chooses the options with these values in a multiple select (all others are cleared) and redraws the dropdown; no change event is fired.
+export function setSelectPickerValues(select, values) {
+  [...select.options].forEach((option) => { option.selected = values.includes(option.value); });
+  refreshSelectPicker(select);
+}
+
+// Calls handler() when the USER changes the choice of a select: bootstrap-select's 'changed.bs.select' (the Blade's handler), or the plain 'change'
+// event when the plugin is not loaded. Choices made in code (setSelectPickerValues) do not call it.
+export function onSelectPickerChange(select, handler) {
+  const $ = jquery();
+  if ($ && $.fn.selectpicker) $(select).on('changed.bs.select', handler);
+  else select.addEventListener('change', handler);
+}
+
 // Sets the choice of a select, also when bootstrap-select has (or has not yet) been started on it: its own 'val' API redraws the button text.
 // An empty value leaves the select showing its title (no choice).
 export function setSelectPickerValue(select, value) {

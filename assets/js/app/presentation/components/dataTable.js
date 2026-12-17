@@ -6,7 +6,7 @@ import { createElement, h } from './dom.js';
 //
 //   const table = createDataTable({
 //     mount: document.getElementById('roleTable'),
-//     columns: [{ label: 'S.N.' }, { label: 'Display Name', sortKey: 'displayName' }, { label: 'Action', className: 'text-center' }],
+//     columns: [{ label: 'S.N.' }, { label: 'Display Name', sortKey: 'displayName' }, { label: 'Action', className: 'text-center', width: '12%' }],   // width (optional): the header's CSS width
 //     load: (query) => service.list(query),            // query = { page, size, search?, sort? }; resolves { content, totalElements, totalPages }
 //     renderRow: (item, serialNumber) => <tr>,
 //     searchPlaceholder: 'Role',
@@ -45,6 +45,7 @@ export function createDataTable({ mount, columns, load, renderRow, searchPlaceho
   const headerCells = columns.map((column, index) => {
     const cell = table ? table.tHead.rows[0].cells[index] : h('th', '', {}, column.label);
     cell.className = `${HEADER_CLASS} ${column.className || ''} ${column.sortKey ? 'sorting' : 'sorting_disabled'}`;
+    if (column.width) cell.style.width = column.width;
     if (column.sortKey) {
       cell.tabIndex = 0;
       cell.addEventListener('click', () => toggleSort(column.sortKey));
