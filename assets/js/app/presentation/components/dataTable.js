@@ -6,7 +6,7 @@ import { createElement, h } from './dom.js';
 //
 //   const table = createDataTable({
 //     mount: document.getElementById('roleTable'),
-//     columns: [{ label: 'S.N.' }, { label: 'Display Name', sortKey: 'displayName' }, { label: 'Action', className: 'text-center' }],
+//     columns: [{ label: 'S.N.' }, { label: 'Display Name', sortKey: 'displayName' }, { label: 'Action', className: 'text-center', width: '12%' }],   // width (optional): the header's CSS width
 //     load: (query) => service.list(query),            // query = { page, size, search?, sort? }; resolves { content, totalElements, totalPages }
 //     renderRow: (item, serialNumber) => <tr>,
 //     searchPlaceholder: 'Role',
@@ -31,7 +31,7 @@ const HIDDEN_CLASS = 'dtr-hidden';
 const HEADER_CLASS = 'text-xs text-secondary font-weight-bolder opacity-8';
 
 // initialSort (optional): { key, direction } order used before the user clicks a header (sent as query.sort, shown on the header arrow).
-export function createDataTable({ mount, columns, load, renderRow, searchPlaceholder = 'Search', emptyText = 'No data available in table', onError = () => {}, responsive = true, pageSize = PAGE_SIZES[0], initialSort = null, table = null, inMemory = false, columnWidths = null }) {
+export function createDataTable({ mount, columns, load, renderRow, searchPlaceholder = 'Search', emptyText = 'No data available in table', onError = () => { }, responsive = true, pageSize = PAGE_SIZES[0], initialSort = null, table = null, inMemory = false, columnWidths = null }) {
   const state = { page: 0, size: pageSize, search: '', sort: initialSort, totalElements: 0, totalPages: 0, requestId: 0 };
   let allRows = null;                              // inMemory tables: every row, fetched once
 

@@ -2,6 +2,7 @@ import { dashboardApi } from '../../data/dashboard/dashboardApi.js';
 import { pageUrl } from '../../core/config.js';
 import { ledgerPageUrl } from '../transactions/transactionService.js';
 import { authService } from '../auth/authService.js';
+import { pageOfRows } from '../clientPaging.js';
 
 // ETPL dashboard (Blade: ETPLUsersAuthController::dashboard, etpl/serviceDashboard + etpl/dashboard).
 
@@ -22,9 +23,6 @@ const OVERALL_LABEL = 'Overall Summary';                      // no month = all 
 const ORGANIZATION_EDIT_PAGE = 'pages/organization/edit-organization.html';   // serves the Laravel route /etpl/organization/{id}/{instId}
 
 const sum = (rows, field) => rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
-const compareValues = (first, second) => (typeof first === 'number' && typeof second === 'number'
-  ? first - second
-  : String(first ?? '').localeCompare(String(second ?? ''), undefined, { sensitivity: 'base', numeric: true }));
 
 export const dashboardService = {
   // currentUser.role.label is the same field the user menu shows (authService.getCurrentUser()).
@@ -100,18 +98,7 @@ export const dashboardService = {
 
   // The overview lists are not paged: search, order and paging happen here (the Blade's DataTables do it in the browser). Same shape as the paged lists.
   //   query = { page, size, search?, sort? ("key,asc|desc") }; options.searchText(row) = the text the search looks in, options.sortValue(row, key) = the value a column is ordered by.
-  pageOfRows(rows, { page = 0, size, search = '', sort = null }, { searchText, sortValue }) {
-    const term = String(search).toLowerCase();
-    const found = term ? rows.filter((row) => searchText(row).toLowerCase().includes(term)) : rows;
-    let ordered = found;
-    if (sort) {
-      const [key, direction] = sort.split(',');
-      const factor = direction === 'desc' ? -1 : 1;
-      ordered = [...found].sort((first, second) => factor * compareValues(sortValue(first, key), sortValue(second, key)));
-    }
-    const start = page * size;
-    return { content: ordered.slice(start, start + size), totalElements: ordered.length, totalPages: Math.ceil(ordered.length / size) };
-  },
+  pageOfRows,
 
   // Laravel /etpl/organization/{organizationId}/{institutionId} is the edit page of the institution.
   institutionPageUrl(organizationId, institutionId) {

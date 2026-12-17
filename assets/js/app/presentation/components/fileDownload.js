@@ -35,15 +35,42 @@ const XLSX_SHEET_NAME = 'Sheet1';
 const THIN_BLACK_LINE = { style: 'thin', color: { argb: '000000' } };
 const THIN_BLACK_BORDER = { top: THIN_BLACK_LINE, left: THIN_BLACK_LINE, bottom: THIN_BLACK_LINE, right: THIN_BLACK_LINE };
 
-export async function saveTableAsXlsx(dataTable, columnIndexes, fileName) {
+//
+// options (optional, for a Blade export that has them; the default is the plain sheet above):
+//   sheetName      the worksheet name (default 'Sheet1')
+//   titleRows      [{ text, fontSize, rowHeight?, bordered? }]: rows above the header, each merged over every column, bold and centred
+//   serialHeader   text of the first header cell (the Blade writes "S.N." there whatever the table header says)
+//   boldHeader     header cells in bold
+//   centerCells    header and data cells centred
+//   columnWidth    width of every column
+export async function saveTableAsXlsx(dataTable, columnIndexes, fileName, { sheetName = XLSX_SHEET_NAME, titleRows = [], serialHeader, boldHeader = false, centerCells = false, columnWidth } = {}) {
   if (!window.ExcelJS) throw new Error('The Excel export is not available. Please reload the page.');
   const pick = (cells) => columnIndexes.map((index) => cells[index]);
   const rows = (await dataTable.renderAllRows()).map((row) => pick([...row.cells].map((cell) => cell.textContent.trim())));
   const workbook = new window.ExcelJS.Workbook();
-  const worksheet = workbook.addWorksheet(XLSX_SHEET_NAME);
-  worksheet.addRows([pick(dataTable.headerTexts()), ...rows]);
-  worksheet.eachRow({ includeEmpty: true }, (row) => {
-    row.eachCell({ includeEmpty: true }, (cell) => { cell.border = THIN_BLACK_BORDER; });
+  const worksheet = workbook.addWorksheet(sheetName);
+  titleRows.forEach(({ text, fontSize, rowHeight, bordered }, index) => {
+    const rowNumber = index + 1;
+    worksheet.mergeCells(rowNumber, 1, rowNumber, columnIndexes.length);
+    const cell = worksheet.getCell(rowNumber, 1);
+    cell.value = text;
+    cell.font = { size: fontSize, bold: true };
+    cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    if (rowHeight) worksheet.getRow(rowNumber).height = rowHeight;
+    if (bordered) columnIndexes.forEach((_, column) => { worksheet.getCell(rowNumber, column + 1).border = THIN_BLACK_BORDER; });
   });
+  const headerTexts = pick(dataTable.headerTexts());
+  if (serialHeader) headerTexts[0] = serialHeader;
+  worksheet.addRows([headerTexts, ...rows]);
+  worksheet.eachRow({ includeEmpty: true }, (row, rowNumber) => {
+    if (rowNumber <= titleRows.length) return;
+    const isHeader = rowNumber === titleRows.length + 1;
+    row.eachCell({ includeEmpty: true }, (cell) => {
+      cell.border = THIN_BLACK_BORDER;
+      if (isHeader && boldHeader) cell.font = { bold: true };
+      if (centerCells) cell.alignment = { horizontal: 'center' };
+    });
+  });
+  if (columnWidth) worksheet.columns.forEach((column) => { column.width = columnWidth; });
   saveBlob(new Blob([await workbook.xlsx.writeBuffer()], { type: XLSX_MIME_TYPE }), fileName);
 }

@@ -7,6 +7,12 @@ export function formatDisplayDate(isoDate) {
 }
 
 
+// The Student Counts day list shows dates as PHP date('d-m-Y'): 2026-12-15 -> 15-12-2026. Anything else is shown as sent.
+export function formatDashDate(isoDate) {
+  const match = ISO_DATE.exec(String(isoDate || ''));
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : String(isoDate || '');
+}
+
 // The pages show and type dates as DD/MM/YYYY (bootstrap-datetimepicker); the API wants yyyy-MM-dd. Returns null for an impossible date.
 const DISPLAY_DATE = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 
