@@ -3,7 +3,7 @@ import { initMasterPage } from '../../components/masterPage.js';
 
 initMasterPage({
   service: staffSubCategoryService,
-  noun: 'Staff Subcategory',
+  noun: 'Staff Subcategory', columnWidths: [5, 42, 43, 10], inMemory: true,
   deletable: true,
   fields: [{ name: 'staffCategoryId', label: 'Staff Category', kind: 'select', errorSuffix: true }, { name: 'name', label: 'Staff Subcategory' }],
   columns: [

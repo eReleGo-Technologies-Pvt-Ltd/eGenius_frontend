@@ -13,7 +13,7 @@ const WRAP_CLASS = `${CELL_CLASS} text-wrap`;
 //   initTemplateList({ service, mountId, noun: 'SMS template', viewPage: 'pages/templates/edit-sms-template.html', columns: [{ label, sortKey, text: (item) => '', wrap: true }] })
 // A column may set node(item) (the element shown in the cell, e.g. a badge) and cellClass (instead of the usual cell classes); actionNodes(item) adds more
 // icons / switches to the Action cell; withActions: false leaves the Action column out (the deleted-records list). Returns { reload }.
-export function initTemplateList({ service, mountId, noun, viewPage, columns, actionNodes = () => [], withActions = true }) {
+export function initTemplateList({ service, mountId, noun, viewPage, columns, actionNodes = () => [], withActions = true, columnWidths = null, inMemory = false }) {
   const tableMount = document.getElementById(mountId);
 
   function buildActionCell(item) {
@@ -38,7 +38,9 @@ export function initTemplateList({ service, mountId, noun, viewPage, columns, ac
 
   const table = createDataTable({
     mount: tableMount,
-    columns: [{ label: 'S.N.' }, ...columns.map(({ label, sortKey }) => ({ label, sortKey })), ...(withActions ? [{ label: 'Action', className: 'text-center' }] : [])],
+    columnWidths,
+    inMemory,
+    columns: [{ label: 'S.N.' }, ...columns.map(({ label, sortKey, text, sortValue }) => ({ label, sortKey, value: text, sortValue })), ...(withActions ? [{ label: 'Action', className: 'text-center' }] : [])],
     load: (query) => service.list(query),
     renderRow: buildRow,
     searchPlaceholder: noun,

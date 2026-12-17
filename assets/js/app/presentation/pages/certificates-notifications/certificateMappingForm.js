@@ -50,7 +50,7 @@ export function initCertificateMappingForm(form, { portraitSpelling }) {
   });
 
   // Institute change: the entity tokens of that institute
-  elements.institute.addEventListener('change', () => refreshTokens(elements.institute.value, { entityStyle: CHANGED_TOKEN_STYLE, manual: false }));
+  elements.institute.addEventListener('change', () => refreshTokens(elements.institute.value, { entityStyle: CHANGED_TOKEN_STYLE, manual: true }));
 
   // Choosing a token puts it into the editor
   [elements.single_token_type, elements.manual_entry_tokan].forEach((select) => {

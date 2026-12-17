@@ -65,3 +65,40 @@
 }
 @keyframes app-list-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { [id$="Table"]:empty { animation: none; } }
+
+/* The page content scrolls inside .app-main (as .main-content does in the Laravel dashboard), so Perfect Scrollbar can show its thin
+   overlay bar there (see presentation/components/scrollbars.js). */
+.app-main { position: relative; overflow-x: hidden; overflow-y: auto; }
+
+/* ---- Sort arrows sit right next to the column name (DataTables puts them at the far right of the cell) ---- */
+table.dataTable thead th[class*="sorting"]:before,
+table.dataTable thead th[class*="sorting"]:after { content: none !important; }
+table.dataTable thead .dt-sort-label { position: relative; display: inline-block; padding-right: 1.5em; }
+table.dataTable thead .dt-sort-label:before,
+table.dataTable thead .dt-sort-label:after { position: absolute; top: 50%; transform: translateY(-50%); opacity: .3; line-height: 1; }
+table.dataTable thead .dt-sort-label:before { content: "\2191"; right: .6em; }
+table.dataTable thead .dt-sort-label:after { content: "\2193"; right: 0; }
+table.dataTable thead th.sorting_asc .dt-sort-label:before,
+table.dataTable thead th.sorting_desc .dt-sort-label:after { opacity: 1; }
+
+/* ---- bootstrap-select "Select All / Deselect All": white with a thin border, like the Blade (the theme's .btn-light is a grey fill) ---- */
+.bs-actionsbox .btn-group .btn,
+.bs-actionsbox .btn-group .btn-light {
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #d2d6da;
+  --bs-btn-hover-bg: #f8f9fa;
+  --bs-btn-hover-border-color: #d2d6da;
+  --bs-btn-active-bg: #f1f3f5;
+  --bs-btn-active-border-color: #d2d6da;
+  background-color: #fff;
+  border: 1px solid #d2d6da;
+  color: #495057;
+}
+.bs-actionsbox .btn-group .btn:hover { background-color: #f8f9fa; }
+
+/* ---- Read-only (view) fields: a floating label stays on one line, e.g. "Access for Comments" in a narrow column ---- */
+.form-floating > .form-control:disabled ~ label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -24,7 +24,14 @@ export function createRichTextEditor(textareaId, { height = null, resize = null 
   const textarea = document.getElementById(textareaId);
   const ckeditor = window.CKEDITOR || null;
   const instance = ckeditor ? ckeditor.replace(textareaId, { versionCheck: false, toolbar: TOOLBAR, ...(height ? { height } : {}), ...(resize === null ? {} : { resize_enabled: resize }) }) : null;
-  if (instance) instance.on('change', () => instance.updateElement());   // the textarea always holds the typed HTML (the form reads it)
+  if (instance) {
+    // CKEditor drops the textarea's required attribute when it replaces it; the Blade puts it back on instanceReady ($('form textarea').attr('required', '')).
+    if (textarea.hasAttribute('data-parsley-required')) instance.on('instanceReady', () => textarea.setAttribute('required', ''));
+    instance.on('change', () => {                                       // the textarea always holds the typed HTML (the form reads it)
+      instance.updateElement();
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));    // lets the form re-check a "This value is required." message
+    });
+  }
 
   // CKEditor builds its editing area asynchronously: calls made before it is ready run when it is.
   const whenReady = (action) => (instance.status === 'ready' ? action() : instance.once('instanceReady', action));

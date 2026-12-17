@@ -1,7 +1,7 @@
 import { messageCreditService } from '../../../business/configurations/messageCreditService.js';
 import { pageUrl } from '../../../core/config.js';
 import { clearInvalidOnInput, setBusy, validateRequired } from '../../../core/formUtils.js';
-import { enhanceDatePickers, enhanceSelectPickers } from '../../components/formPlugins.js';
+import { enhanceDatePickers, enhanceSelectPickers, setSelectPickerValue } from '../../components/formPlugins.js';
 import { popup } from '../../components/popup.js';
 import { fillSelectOptions } from '../../components/selectOptions.js';
 import { reportError } from '../../components/reportError.js';
@@ -64,13 +64,13 @@ async function start() {
   enhanceDatePickers(form);
   try {
     fillSelectOptions(institutionSelect, await messageCreditService.loadInstitutes());
+    enhanceSelectPickers(searchForm);
+    enhanceSelectPickers(form);
     if (institutionId) {
-      institutionSelect.value = institutionId;
+      setSelectPickerValue(institutionSelect, institutionId);   // after the dropdown is built, so it shows the chosen institute
       creditSection.hidden = false;
       form.elements.institutionId.value = institutionId;
     }
-    enhanceSelectPickers(searchForm);
-    enhanceSelectPickers(form);
   } catch (error) {
     reportError(error);
   }

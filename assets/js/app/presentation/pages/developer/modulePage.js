@@ -11,18 +11,18 @@ import { reportError } from '../../components/reportError.js';
 
 const moduleForm = document.getElementById('moduleForm');
 const submitButton = document.getElementById('submit');
-const CELL_CLASS = 'text-sm font-weight-normal';
+const CELL_CLASS = 'text-sm font-weight-normal text-wrap text-break';   // long values wrap inside their fixed-width column
 
 // ----- Module list (same columns as the Blade) -----
-const textColumn = (label, sortKey, text) => ({ label, sortKey, text });
+const textColumn = (label, sortKey, text) => ({ label, sortKey, text });   // sortKey null = not sortable
 const listColumns = [
-  textColumn('Module Label', 'moduleLabel', (item) => item.moduleLabel),     // TODO(UNVERIFIED): confirm the sortable field names with the Java team
+  textColumn('Module Label', 'moduleLabel', (item) => item.moduleLabel),     // The API sorts modules only by moduleLabel, displayName and createdAt (its 400 message lists them)
   textColumn('Display Name', 'displayName', (item) => item.displayName),
-  textColumn('Parent', 'parentDisplayName', (item) => item.parentDisplayName),
-  textColumn('File Path', 'filePath', (item) => item.filePath),
-  textColumn('Access For', 'accessFor', (item) => item.accessFor),
-  textColumn('Page Name', 'page', (item) => item.page),
-  textColumn('Type', 'type', (item) => item.type),
+  textColumn('Parent', null, (item) => item.parentDisplayName),
+  textColumn('File Path', null, (item) => item.filePath),
+  textColumn('Access For', null, (item) => item.accessFor),
+  textColumn('Page Name', null, (item) => item.page),
+  textColumn('Type', null, (item) => item.type),
 ];
 
 function buildActionCell(item) {
@@ -44,6 +44,7 @@ const moduleTable = createDataTable({
   columns: [{ label: 'S.N.' }, ...listColumns.map(({ label, sortKey }) => ({ label, sortKey })), { label: 'Action' }],
   load: (query) => moduleService.list(query),
   renderRow: buildRow,
+  columnWidths: [5, 15, 15, 13, 18, 8, 12, 6, 8],       // fixed widths (sum 100) so the columns do not shift when the rows change
   searchPlaceholder: 'Module',
   emptyText: 'No modules found.',
   onError: reportError,

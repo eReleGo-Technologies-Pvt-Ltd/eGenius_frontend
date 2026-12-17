@@ -4,7 +4,7 @@ import { initMasterPage } from '../../components/masterPage.js';
 
 initMasterPage({
   service: academicYearService,
-  noun: 'Academic Year',
+  noun: 'Academic Year', columnWidths: [5, 30, 25, 25, 15], inMemory: true,
   deletable: true,
   fields: [
     { name: 'name', label: 'Academic Year' },
@@ -14,7 +14,7 @@ initMasterPage({
   // The Blade lists the dates as d/m/Y
   columns: [
     { label: 'Academic Years', sortKey: 'name', plain: true, text: (item) => item.name },
-    { label: 'From Date', sortKey: 'fromDate', plain: true, text: (item) => formatDisplayDate(item.fromDate) },
-    { label: 'To Date', sortKey: 'toDate', plain: true, text: (item) => formatDisplayDate(item.toDate) },
+    { label: 'From Date', sortKey: 'fromDate', sortValue: (item) => item.fromDate, plain: true, text: (item) => formatDisplayDate(item.fromDate) },
+    { label: 'To Date', sortKey: 'toDate', sortValue: (item) => item.toDate, plain: true, text: (item) => formatDisplayDate(item.toDate) },
   ],
 });

@@ -33,7 +33,7 @@ async function start() {
   await mapping.optionsReady;
   form.elements.certificate_size.value = DEFAULT_CERTIFICATE_SIZE;     // the Blade selects A4 - Potrait
   enhanceSelectPickers(form);
-  await mapping.refreshTokens('', { entityStyle: null, manual: true });
+  // No tokens call here: the API answers 403 "This institute is not available to you" without an institutionId. Tokens load when an institute is chosen.
 }
 
 clearInvalidOnInput(form);

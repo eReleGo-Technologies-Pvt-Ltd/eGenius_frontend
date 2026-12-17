@@ -25,11 +25,13 @@ createDataTable({
   mount: document.getElementById('messageCreditTable'),
   columns: [
     { label: 'S.N.' },
-    { label: 'Institution Name', sortKey: 'institutionName' },        // TODO(UNVERIFIED): confirm the sortable field names with the Java team
-    { label: 'Available Credits', sortKey: 'availableCredits', className: 'text-center' },
+    { label: 'Institution Name', sortKey: 'institutionName', value: (item) => item.institutionName },   // the API sorts by availableCredits / createdAt only, so this list sorts in the browser
+    { label: 'Available Credits', sortKey: 'availableCredits', value: (item) => item.availableCredits, className: 'text-center' },
     { label: 'Action', className: 'text-center' },
   ],
   load: (query) => messageCreditService.list(query),
+  columnWidths: [10, 50, 25, 15],
+  inMemory: true,                                           // about 100 institutes: load them all, then search / sort / page here like the Blade
   renderRow: buildRow,
   searchPlaceholder: 'Institution',
   emptyText: 'No message credits found.',

@@ -29,6 +29,7 @@ const subjectTable = createDataTable({
     { label: 'Subject Name', sortKey: 'subjectName' },       // TODO(UNVERIFIED): confirm the sortable field names with the Java team
     { label: 'Action', className: 'text-center' },
   ],
+  columnWidths: [5, 80, 15],                           // the Blade's column widths
   load: (query) => subjectActivityService.list(query),
   renderRow: buildRow,
   searchPlaceholder: 'Subject',

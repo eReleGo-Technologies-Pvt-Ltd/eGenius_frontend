@@ -23,14 +23,14 @@ function statusSwitch(item) {
 
 const canToggle = ({ actions }) => !Array.isArray(actions) || TOGGLE_ACTIONS.some((action) => actions.includes(action));
 
-// TODO(UNVERIFIED): confirm the sortable field names with the Java team
+// The API sorts content pages only by pageName, status, pageOrder and createdAt (its 400 message lists them), so Institute has no sortKey.
 const list = initTemplateList({
   service: contentPageService,
   mountId: 'contentPageTable',
-  noun: 'Content page',
+  noun: 'Content page', columnWidths: [5, 38, 35, 10, 12],
   viewPage: 'pages/templates/edit-content-page.html',
   columns: [
-    { label: 'Institute', sortKey: 'instituteName', text: (item) => item.instituteName },
+    { label: 'Institute', wrap: true, text: (item) => item.instituteName },
     { label: 'Page Name', sortKey: 'pageName', wrap: true, text: (item) => item.pageName },
     { label: 'Status', sortKey: 'status', cellClass: '', node: statusBadge },
   ],

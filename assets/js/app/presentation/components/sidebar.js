@@ -2,6 +2,7 @@ import { menuService } from '../../business/menuService.js';
 import { CONFIG, pageUrl } from '../../core/config.js';
 import { storage } from '../../core/storage.js';
 import { createElement, h } from './dom.js';
+import './scrollbars.js';
 
 const BRAND_TITLE = 'Multitenant Egenius';
 const SKELETON_ROWS = 8;
