@@ -1,0 +1,6 @@
+/* Renewal & Fee Report: the Blade's <style> block (long organization / institution names wrap inside the cell). */
+#institutionRenewalFeeTable .wrap-cell {
+    white-space: normal;
+    word-break: break-word;
+    max-width: 220px;
+}
