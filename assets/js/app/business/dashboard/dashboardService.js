@@ -20,6 +20,7 @@ const MONTH_NAME_LOCALE = 'en-US';
 export const OVERVIEW_KIND = Object.freeze({ TRANSACTION: 'transaction', RENEWAL: 'renewal' });
 const OVERVIEW_LABEL = { [OVERVIEW_KIND.TRANSACTION]: 'Transaction', [OVERVIEW_KIND.RENEWAL]: 'Renewal' };
 const OVERALL_LABEL = 'Overall Summary';                      // no month = all time
+const TRANSACTION_LIST_PAGE = 'pages/transactions/transaction-list.html';
 const ORGANIZATION_EDIT_PAGE = 'pages/organization/edit-organization.html';   // serves the Laravel route /etpl/organization/{id}/{instId}
 
 const sum = (rows, field) => rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
@@ -33,6 +34,9 @@ export const dashboardService = {
 
   getInstitutionSummary: () => dashboardApi.institutionSummary(),
   getPoReceivedSummary: () => dashboardApi.poReceivedSummary(),
+  getPaymentReceivedSummary: () => dashboardApi.paymentReceivedSummary(),
+  getOverdueSummary: () => dashboardApi.overdueSummary(),
+  // month: 'yyyy-MM', or null for every month (the Overall Summary button: allTime=true).
   getPaymentCollectionSummary: (month) => dashboardApi.paymentCollectionSummary(month),
 
   // Blade: moment().format('YYYY-MM')
@@ -56,9 +60,19 @@ export const dashboardService = {
     return `${monthName} ${match[1]}`;
   },
 
-  // Blade: "Collection Overview Of {MMMM YYYY}"
+  // Blade: "Collection Overview Of {MMMM YYYY}" / "Collection Overview Of Overall Summary" (no month)
   collectionHeading(apiMonth) {
-    return `Collection Overview Of ${this.monthLabel(apiMonth)}`;
+    return `Collection Overview Of ${apiMonth ? this.monthLabel(apiMonth) : OVERALL_LABEL}`;
+  },
+
+  // The card list a Collection Overview card opens (Blade: /etpl/transactions/{type}?selectedDate={month}; Overall sends selectedDate=null, which Laravel reads as every month).
+  // Here: ?type=...&month=yyyy-MM, or ?type=...&allTime=true when there is no month.
+  collectionListUrl(type, apiMonth) {
+    const url = new URL(pageUrl(TRANSACTION_LIST_PAGE));
+    url.searchParams.set('type', type);
+    if (apiMonth) url.searchParams.set('month', apiMonth);
+    else url.searchParams.set('allTime', 'true');
+    return url.href;
   },
 
   // ----- Monthly Transaction / Renewal Overview -----

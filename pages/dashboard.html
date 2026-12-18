@@ -183,7 +183,7 @@
 
                     <div class="col-lg-3 col-sm-12">
                         <div class="mb-4 card blur rounded-2">
-                            <a class="text-secondary">
+                            <a class="text-secondary" href="transactions/transaction-list.html?type=inactiveTotalPoAmount">
                                 <div class="p-4 card-body">
                                     <div class="row">
                                         <div class="col-sm-6">
@@ -209,7 +209,7 @@
 
                     <div class="col-lg-3 col-sm-12">
                         <div class="mb-4 card blur rounded-2">
-                            <a class="text-secondary">
+                            <a class="text-secondary" href="transactions/transaction-list.html?type=inactiveTotalReceivedAmount">
                                 <div class="p-4 card-body">
                                     <div class="row">
                                         <div class="col-sm-6">
@@ -235,7 +235,7 @@
 
                     <div class="col-lg-3 col-sm-12">
                         <div class="mb-4 card blur rounded-2">
-                            <a class="text-secondary">
+                            <a class="text-secondary" href="transactions/transaction-list.html?type=inactiveTotalPendingAmount">
                                 <div class="p-4 card-body">
                                     <div class="row">
                                         <div class="col-sm-6">
@@ -258,13 +258,37 @@
                             </a>
                         </div>
                     </div>
+
+                    <div class="col-lg-3 col-sm-12">
+                        <div class="mb-4 card blur rounded-2">
+                            <a class="text-secondary" href="reports/renewal-fee-report.html">
+                                <div class="p-4 card-body">
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="mb-3 text-center bg-white shadow-xs shadow icon icon-shape border-radius-md d-flex align-items-center justify-content-center">
+                                                <i class="mdi mdi-calendar-sync card-icon"></i>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6 text-end mt-2">
+                                            <span class="border badge border-radius-lg border-info opacity-7 text-info bg-info">Report</span>
+                                        </div>
+                                    </div>
+                                    <p class="mb-1 text-sm font-weight-semibold">Renewal &amp; Fee Report</p>
+                                    <h3 class="mb-0 font-weight-bold">
+                                        <small class="text-sm">Filter by date range</small>
+                                    </h3>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- PO received block -->
                 <h6 class="text-dark">PO Received</h6>
                 <div class="mt-4 row">
                     <div class="col-12 col-lg-3">
-                        <a class="text-secondary">
+                        <a class="text-secondary" href="transactions/transaction-list.html?type=thisMonthTotalPoAmount">
                             <div class="card mb-4">
                                 <div class="p-3 mx-auto text-center card-header">
                                     <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
@@ -298,7 +322,7 @@
                     </div>
 
                     <div class="col-12 col-lg-3">
-                        <a class="text-secondary">
+                        <a class="text-secondary" href="transactions/transaction-list.html?type=lastMonthTotalPoAmount">
                             <div class="card mb-4">
                                 <div class="p-3 mx-auto text-center card-header">
                                     <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
@@ -332,7 +356,7 @@
                     </div>
 
                     <div class="col-12 col-lg-3">
-                        <a class="text-secondary">
+                        <a class="text-secondary" href="transactions/transaction-list.html?type=financialYearTotalPoAmount">
                             <div class="card mb-4">
                                 <div class="p-3 mx-auto text-center card-header">
                                     <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
@@ -366,7 +390,7 @@
                     </div>
 
                     <div class="col-12 col-lg-3">
-                        <a class="text-secondary">
+                        <a class="text-secondary" href="transactions/transaction-list.html?type=overallTotalPoAmount">
                             <div class="card mb-4">
                                 <div class="p-3 mx-auto text-center card-header">
                                     <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
@@ -400,12 +424,299 @@
                     </div>
                 </div>
 
+                <!-- Payment received block -->
+                <h6 class="text-dark">Payment Received</h6>
+                <div class="mt-4 row">
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary" href="transactions/transaction-list.html?type=thisMonthTotalPaymentReceived">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                    <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-finance text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">This Month</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="thisMonthTotalInstitutionsOfPaymentReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Received Amount</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="thisMonthInvoiceValueOfPaymentReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary" href="transactions/transaction-list.html?type=lastMonthTotalPaymentReceived">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                    <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-chart-timeline-variant text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">Last Month</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="lastMonthTotalInstitutionsOfPaymentReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Received Amount</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="lastMonthInvoiceValueOfPaymentReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary" href="transactions/transaction-list.html?type=financialYearTotalPaymentReceived">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                    <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-chart-box text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">This Financial Year</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="financialYearTotalInstitutionsOfPaymentReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Received Amount</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="financialYearInvoiceValueOfPaymentReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary" href="transactions/transaction-list.html?type=overallTotalPaymentReceived">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                    <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-chart-line-variant text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">Overall</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-12 col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="totalInstitutionsOfPaymentReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-12 col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Received Amount</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="totalInvoiceValueOfPaymentReceived">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Over Due block -->
+                <h6 class="text-dark">Over Due</h6>
+                <div class="mt-4 row">
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary" href="transactions/transaction-list.html?type=overdueForLastThirtyDays">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                        <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-finance text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">Last 30 Days</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="lastThirtyDaysInstitutionCount">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Over Due Amount</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="lastThirtyDaysOverDueAmount">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary" href="transactions/transaction-list.html?type=overdueForLastNinetyDays">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                        <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-chart-timeline-variant text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">Last 31 to 90 Days</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="lastNinetyDaysInstitutionCount">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Over Due Amount</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="lastNinetyDaysOverDueAmount">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary" href="transactions/transaction-list.html?type=overdueForLastOneHundredEightyDays">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                        <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-chart-box text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">Last 91 to 180 Days</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="lastOneEightyDaysInstitutionCount">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Over Due Amount</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="lastOneEightyDaysOverDueAmount">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <a class="text-secondary" href="transactions/transaction-list.html?type=overdueForBeyondOneHundredEightyDays">
+                            <div class="card mb-4">
+                                <div class="p-3 mx-auto text-center card-header">
+                                        <div class="shadow d-flex justify-content-center align-items-center icon icon-shape icon-sm border-radius-md bg-gradient-dark">
+                                        <i class="mdi mdi-chart-line-variant text-lg text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="p-3 pt-0 text-center card-body">
+                                    <h6 class="mb-0 text-center font-body font-weight-semibold text-secondary">Beyond 180 Days</h6>
+                                    <hr class="my-3 horizontal dark">
+                                    <div class="row">
+                                        <div class="col-lg-6 border-end-lg">
+                                            <span class="text-xxs font-weight-bold">No. Of institution</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="beyondOneEightyDaysInstitutionCount">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <span class="text-xxs font-weight-bold">Over Due Amount</span>
+                                            <h6 class="mb-0 text-center font-weight-bold" id="beyondOneEightyDaysOverDueAmount">
+                                                <div class="spinner-grow" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
                 <!-- Collection overview block -->
                 <h6 class="text-dark" id="collectionOverviewHeading">Collection Overview</h6>
                 <div class="mt-4 row">
                     <div class="form-floating form-group col-12 col-lg-3">
                         <input type="text" class="form-control" id="monthYearPicker" name="monthYearPicker" placeholder="" autocomplete="off">
                         <label for="po_effective_date">Select Month & Year</label>
+                    </div>
+
+                    <div class="form-group col-12 col-lg-3">
+                        <button class="btn btn-outline-success btn-overalldata m-0" id="overallCollectionData" type="button">
+                            <span id="spinnerCollection" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" hidden></span>
+                            Overall Summary
+                        </button>
                     </div>
                 </div>
 

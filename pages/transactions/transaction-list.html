@@ -33,68 +33,49 @@
         <div class="px-5 py-4 container-fluid" id="listContent"></div>
     </main>
 
-    <!-- One section per {type} of the Blade; the page script shows the one that matches ?type= -->
-    <template id="totalPoAmountTemplate">
+    <!-- The sections of the Blade ({type} lists): the page script shows the one that matches ?type=. The collection and consolidated lists have the Back button. -->
+    <template id="listTemplate">
         <div class="mt-4 row">
             <div class="mx-auto col-lg-11 col-12">
                 <div class="card">
                     <div class="pb-0 card-header">
                         <div class="row">
                             <div class="col-6">
-                                <h6 class="mb-0">Total PO Amount List</h6>
+                                <h6 class="mb-0" id="listHeading"></h6>
                             </div>
                             <div class="col-6 text-end">
-                                <span class="mx-auto mt-auto badge badge-danger p-2 fs-14" id="totalPoAmountBadge"></span>
+                                <span class="mx-auto mt-auto badge badge-danger p-2 fs-14" id="listBadge"></span>
                             </div>
                         </div>
                     </div>
 
                     <div class="card-body">
-                        <div id="totalPoAmountTable"></div>
+                        <div id="listTable"></div>
                     </div>
                 </div>
             </div>
         </div>
     </template>
-    <template id="totalReceivedAmountTemplate">
+    <template id="listWithBackTemplate">
         <div class="mt-4 row">
             <div class="mx-auto col-lg-11 col-12">
-                <div class="card">
-                    <div class="pb-0 card-header">
-                        <div class="row">
-                            <div class="col-6">
-                                <h6 class="mb-0">Total Received Amount List</h6>
-                            </div>
-                            <div class="col-6 text-end">
-                                <span class="mx-auto mt-auto badge badge-danger p-2 fs-14" id="totalReceivedAmountBadge"></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="card-body">
-                        <div id="totalReceivedAmountTable"></div>
-                    </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button type="button" class="m-0 mb-3 btn btn-dark btn-sm" id="back_btn"><i class="mdi mdi-arrow-left-circle text-white"></i> Back</button>
                 </div>
-            </div>
-        </div>
-    </template>
-    <template id="totalPendingAmountTemplate">
-        <div class="mt-4 row">
-            <div class="mx-auto col-lg-11 col-12">
                 <div class="card">
                     <div class="pb-0 card-header">
                         <div class="row">
                             <div class="col-6">
-                                <h6 class="mb-0">Total Pending Amount List</h6>
+                                <h6 class="mb-0" id="listHeading"></h6>
                             </div>
                             <div class="col-6 text-end">
-                                <span class="mx-auto mt-auto badge badge-danger p-2 fs-14" id="totalPendingAmountBadge"></span>
+                                <span class="mx-auto mt-auto badge badge-danger p-2 fs-14" id="listBadge"></span>
                             </div>
                         </div>
                     </div>
 
                     <div class="card-body">
-                        <div id="totalPendingAmountTable"></div>
+                        <div id="listTable"></div>
                     </div>
                 </div>
             </div>
