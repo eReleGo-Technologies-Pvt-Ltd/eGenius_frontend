@@ -16,4 +16,5 @@ export const instituteApi = {
   create: (payload, files) => api.post(BASE_PATH, toJsonPartFormData(payload, files), WITH_MESSAGE),
   update: (id, payload, files) => api.put(`${BASE_PATH}/${id}`, toJsonPartFormData(payload, files), WITH_MESSAGE),
   renewal: (id, invoice) => api.post(ENDPOINTS.INSTITUTE.RENEWAL(id), invoice, WITH_MESSAGE),
+  toggleStatus: (id) => api.post(ENDPOINTS.INSTITUTE.TOGGLE_STATUS(id), undefined, WITH_MESSAGE),   // data: the new status
 };

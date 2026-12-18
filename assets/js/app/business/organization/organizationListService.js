@@ -1,5 +1,6 @@
 import { organizationApi } from '../../data/organization/organizationApi.js';
 import { authApi } from '../../data/auth/authApi.js';
+import { instituteApi } from '../../data/organization/instituteApi.js';
 import { ApiError } from '../../core/errors.js';
 
 // Laravel route segment (?view=...) -> Swagger "view" of GET /v1/organizations/etpl. No view = ALL.
@@ -30,6 +31,9 @@ export const organizationListService = {
 
   // { organizations, institutions, activeInstitutions, inactiveInstitutions }
   counts: () => organizationApi.counts(),
+
+  // Active / Inactive switch of an institution row; resolves { data: new status, message }.
+  toggleStatus: (institutionId) => instituteApi.toggleStatus(institutionId),
 
   // Login Access: the one-time handoff; resolves the URL to send the browser to.
   async loginAccessUrl(institutionId) {

@@ -6,11 +6,16 @@ import { iconLink } from '../../components/actionIcons.js';
 import { createDataTable } from '../../components/dataTable.js';
 import { createElement, h } from '../../components/dom.js';
 import { enableLedgerSearch } from '../../components/ledgerSearch.js';
+import { enableTooltip } from '../../components/formPlugins.js';
+import { popup } from '../../components/popup.js';
 import { reportError } from '../../components/reportError.js';
 
+const ACTIVE_STATUS = 'ACTIVE';
+const STATUS_CONFIRM_TEXT = 'Are you sure you want to change this?';   // the Blade's own text
+const STATUS_CONFIRM_BUTTON = 'Yes, change it!';
+const STATUS_FALLBACK = 'Data Updated successfully!';
 const EDIT_PAGE = 'pages/organization/edit-organization.html';
 const VIEW_ACTIONS = ['view'];
-const LOGIN_ACCESS_ACTIONS = ['login-access'];       // Swagger lists no action names for this row; reported to the lead
 const ORGANIZATION_ROW_TYPE = 'organization';
 const EMPTY_VALUE = '-';
 const COPIED_ICON_MS = 1000;
@@ -91,13 +96,24 @@ const personCell = (className, person, withDetails) => {
 
 const isInstitutionRow = (row) => row.type !== ORGANIZATION_ROW_TYPE && Boolean(row.institutionId);
 
+// Active / Inactive switch (same markup as the Blade); checked means ACTIVE
+function statusSwitch(row) {
+  const isActive = row.status === ACTIVE_STATUS;
+  const link = h('a', 'form-check form-switch ms-1', { 'data-bs-toggle': 'tooltip', 'data-bs-placement': 'top', title: 'Active/Inactive' },
+    h('input', `form-check-input change_institute_status${isActive ? ' checked' : ''}`, { type: 'checkbox', id: 'tableSwitchCheckDefault', 'data-id': row.institutionId, checked: isActive }),
+    h('label', 'form-check-label', { for: 'tableSwitchCheckDefault' }));
+  enableTooltip(link);
+  return link;
+}
+
 function actionCell(row) {
   const cell = h('td', 'text-sm text-center');
   if (canDo(row, VIEW_ACTIONS)) cell.appendChild(iconLink('', 'View', 'mdi-eye', { href: editUrl(row.organizationId, row.institutionId) }));
   if (isInstitutionRow(row)) cell.appendChild(iconLink('ms-1', 'View Ledger', 'mdi-book-open-variant', { href: ledgerPageUrl(row.organizationId, row.institutionId) }));
-  if (isInstitutionRow(row) && canDo(row, LOGIN_ACCESS_ACTIONS)) {
+  if (isInstitutionRow(row)) {   // every institution row, as Laravel
     cell.appendChild(iconLink('ms-1 login-access', 'Login Access', 'mdi-account-box', { href: '#', 'data-id': row.institutionId }));
   }
+  if (!organizationOnly && isInstitutionRow(row)) cell.appendChild(statusSwitch(row));   // every institution row, as Laravel shows it to Superadmin; the API refuses users without create
   return cell;
 }
 
@@ -159,6 +175,21 @@ tableOptions.mount.addEventListener('click', async (event) => {
     if (tab) tab.close();
     reportError(error);
   }
+});
+
+// ----- Active / Inactive: confirm, POST toggle-status, success popup, reload (Cancel reloads too, so the switch goes back) -----
+tableOptions.mount.addEventListener('click', async (event) => {
+  const toggle = event.target.closest('.change_institute_status');
+  if (!toggle) return;
+  event.preventDefault();
+  if (!(await popup.confirm(STATUS_CONFIRM_TEXT, STATUS_CONFIRM_BUTTON))) { organizationTable.reload(); return; }
+  try {
+    const result = await organizationListService.toggleStatus(toggle.dataset.id);
+    await popup.success((result && result.message) || STATUS_FALLBACK);
+  } catch (error) {
+    reportError(error);
+  }
+  organizationTable.reload();
 });
 
 // ----- search box: opens the Transactions page (ledger) of the chosen organization / institution -----
