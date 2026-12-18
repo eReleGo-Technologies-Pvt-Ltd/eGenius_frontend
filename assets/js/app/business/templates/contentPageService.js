@@ -39,6 +39,9 @@ export const contentPageService = {
   create: (values) => crud.create(normalize(values)),
   update: (id, values) => crud.update(id, normalize(values)),
   remove: (id) => crud.remove(id),
+  deleted: (params) => crud.deleted(params),
+  restore: (id) => crud.restore(id),
+  restoreAll: () => crud.restoreAll(),
   toggleStatus: (id) => contentPageApi.toggleStatus(id),
   loadInstitutes: async () => (await institutionOptionApi.institutes()).map(({ id, name }) => ({ value: id, label: name })),
 };
