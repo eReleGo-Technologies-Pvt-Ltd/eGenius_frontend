@@ -1,17 +1,10 @@
 import { api } from '../../core/httpClient.js';
 import { ENDPOINTS } from '../../core/endpoints.js';
 
-// Swagger (GET, Bearer; both take organizationIds, fromDate, toDate, all required, dates yyyy-MM-dd):
-//   /reports/etpl/renewals -> RenewalReport { generatedAt, rows: [RenewalRow] }
-//     RenewalRow { organizationId, organization, institutionId, institution, invoiceId, renewalDate (date), status (Upcoming|Pending|Renewed), poc }
-//   /reports/etpl/payment-collections -> PaymentCollectionReport { generatedAt, fromDate, toDate, organizations: [OrganizationPayments], grandTotal }
-//     OrganizationPayments { id, name, invoiceType, payments: [PaymentRow], total }
-//     PaymentRow { id, institutionId, institution, receivedBy, paymentMode, paidDate (date), remarks, amount }
-//   400 BAD_DATE_RANGE, 404 unknown organization, 403 ORGANIZATION_NOT_ALLOWED
-//   /institution-users/etpl/organizations -> [{ id, name }] (every organization the user may see; its ids are sent to both reports)
-// organizationIds is a List: the server reads it as repeated keys, so the calls ask for repeatArrayParams.
+// Swagger (GET, Bearer): /reports/etpl/institution-renewal-fees?dateFrom=yyyy-MM-dd&dateTo=yyyy-MM-dd&type=
+//   dateFrom, dateTo required; type optional ("renewal", "collection"; anything else or empty = either, Laravel's "All"), so it is sent only when it has a value.
+//   -> [InstitutionRenewalFeeRow { institutionId, organization, institution, institutionStatus, renewalDueDate (date), renewalDueAmount, totalCollected, totalTds, totalFinalAmount }]
+//   400 BAD_DATE_RANGE. Already ordered by organization then institute and filtered by type on the server.
 export const renewalReportApi = {
-  organizations: () => api.get(ENDPOINTS.INSTITUTION_USER.ORGANIZATIONS),
-  renewals: (query) => api.get(ENDPOINTS.REPORT.RENEWALS, { params: query, repeatArrayParams: true }),
-  paymentCollections: (query) => api.get(ENDPOINTS.REPORT.PAYMENT_COLLECTIONS, { params: query, repeatArrayParams: true }),
+  institutionRenewalFees: ({ dateFrom, dateTo, type }) => api.get(ENDPOINTS.REPORT.INSTITUTION_RENEWAL_FEES, { params: { dateFrom, dateTo, ...(type ? { type } : {}) } }),
 };
