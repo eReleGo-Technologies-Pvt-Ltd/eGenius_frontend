@@ -47,6 +47,7 @@ export function createDataTable({ mount, columns, load, renderRow, searchPlaceho
   const headerCells = columns.map((column, index) => {
     const cell = table ? table.tHead.rows[0].cells[index] : h('th', '', {}, column.label);
     cell.className = `${HEADER_CLASS} ${column.className || ''} ${column.sortKey ? 'sorting' : 'sorting_disabled'}`;
+    if (column.width) cell.style.width = column.width;
     if (column.sortKey) {                          // the label sits in its own span so the sort arrow can be placed next to it
       const label = h('span', 'dt-sort-label');
       label.append(...cell.childNodes);

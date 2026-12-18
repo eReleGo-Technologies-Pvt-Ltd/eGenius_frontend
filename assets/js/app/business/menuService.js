@@ -59,6 +59,7 @@ export const menuUrlMap = {
   '/etpl/institution-notification': 'pages/certificates-notifications/institution-notification.html',
   '/etpl/product-and-modules-report': 'pages/reports/product-and-modules-report.html',
   '/etpl/module-usage-report': 'pages/reports/module-usage-report.html',
+  '/etpl/institution-renewal-fee-report': 'pages/reports/renewal-fee-report.html',
   '/etpl/student-counts': 'pages/student-counts/student-counts.html',
 };
 
