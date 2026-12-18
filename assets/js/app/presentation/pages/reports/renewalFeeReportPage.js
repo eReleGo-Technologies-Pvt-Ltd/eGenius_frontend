@@ -7,7 +7,7 @@ import { enhanceDatePickers } from '../../components/formPlugins.js';
 import { popup } from '../../components/popup.js';
 import { reportError } from '../../components/reportError.js';
 
-// Renewal & Fee Report (Blade: institutionRenewalFeeReport): date range, Type, Submit (every organization the user may see is sent), "Report Results" table, Export To Excel.
+// Renewal & Fee Report (Blade: institutionRenewalFeeReport): date range, Type, Submit, "Report Results" table, Export To Excel.
 
 const form = document.getElementById('renewalFeeReportForm');
 const dateFromInput = document.getElementById('date_from');
@@ -27,7 +27,6 @@ function setSubmitBusy(busy) {
 }
 
 let reportRows = [];
-let organizationIds = null;                                           // loaded once; null = not loaded (a failed load is retried on the next Submit)
 let latestRequest = 0;
 
 const renewalColumns = [
@@ -35,7 +34,10 @@ const renewalColumns = [
   { label: 'Organization', className: 'wrap-cell', sortKey: RENEWAL_SORT.ORGANIZATION },
   { label: 'Institution', className: 'wrap-cell', sortKey: RENEWAL_SORT.INSTITUTION },
   { label: 'Renewal Due Date', sortKey: RENEWAL_SORT.RENEWAL_DATE },
+  { label: 'Renewal Due Amount', sortKey: RENEWAL_SORT.RENEWAL_DUE_AMOUNT },
   { label: 'Total Fees Collected', sortKey: RENEWAL_SORT.TOTAL_COLLECTED },
+  { label: 'TDS', sortKey: RENEWAL_SORT.TOTAL_TDS },
+  { label: 'Final Amount Collected', sortKey: RENEWAL_SORT.TOTAL_FINAL_AMOUNT },
 ];
 
 const renewalRow = (row, serialNumber) => h('tr', '', {},
@@ -43,7 +45,10 @@ const renewalRow = (row, serialNumber) => h('tr', '', {},
   h('td', 'wrap-cell', {}, row.organization),
   h('td', 'wrap-cell', {}, row.institution),
   h('td', '', {}, row.renewalDate),
-  h('td', 'text-end', {}, row.totalCollectedText));
+  h('td', 'text-end', {}, row.renewalDueAmountText),
+  h('td', 'text-end', {}, row.totalCollectedText),
+  h('td', 'text-end', {}, row.totalTdsText),
+  h('td', 'text-end', {}, row.totalFinalAmountText));
 
 const renewalTable = createDataTable({
   table: document.getElementById('institutionRenewalFeeTable'),
@@ -55,12 +60,7 @@ const renewalTable = createDataTable({
   emptyText: EMPTY_TEXT,
 });
 
-async function ensureOrganizationIds() {
-  if (!organizationIds) organizationIds = await renewalReportService.loadOrganizationIds();
-  return organizationIds;
-}
-
-// Blade: loadReport(). The answer of an older request never overwrites a newer one. The Type only picks the institutes listed (both Java reports are always asked).
+// Blade: loadReport(). The answer of an older request never overwrites a newer one.
 async function loadReport() {
   const search = {
     fromDate: dateFromInput.value.trim(),
@@ -74,8 +74,7 @@ async function loadReport() {
   const requestNumber = ++latestRequest;
   setSubmitBusy(true);
   try {
-    const ids = await ensureOrganizationIds();                          // a failed load shows the error popup below; the report APIs are not called
-    const { rows } = ids.length ? await renewalReportService.loadReport({ ...search, organizationIds: ids }) : { rows: [] };   // no organization: nothing to ask for
+    const { rows } = await renewalReportService.loadReport(search);
     if (requestNumber !== latestRequest) return;
     reportRows = rows;
     resultsHeadingElement.textContent = resultsHeading(search);
@@ -106,4 +105,3 @@ exportButton.addEventListener('click', async (event) => {
 
 enhanceDatePickers(form, { selector: '.flatpickr-date' });
 clearInvalidOnInput(form);
-ensureOrganizationIds().catch(() => { });                              // started now; a failure is shown (and retried) on Submit

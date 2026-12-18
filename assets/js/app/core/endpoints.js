@@ -155,8 +155,7 @@ export const ENDPOINTS = Object.freeze({
     INTERESTED_MODULES: '/reports/etpl/interested-modules',
     MODULE_USAGE: '/reports/etpl/module-usage',
     MODULE_USAGE_OF: (institutionId) => `/reports/etpl/module-usage/${institutionId}`,
-    RENEWALS: '/reports/etpl/renewals',
-    PAYMENT_COLLECTIONS: '/reports/etpl/payment-collections',
+    INSTITUTION_RENEWAL_FEES: '/reports/etpl/institution-renewal-fees',
   }),
 
   // Student Counts (Laravel /etpl/student-counts and /etpl/view-student-counts)
