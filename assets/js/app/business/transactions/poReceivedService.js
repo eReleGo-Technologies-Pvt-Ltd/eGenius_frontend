@@ -187,6 +187,7 @@ export const poReceivedService = {
     if (message) throw new ApiError({ message, code: 'VALIDATION' });
     return poReceivedApi.update(id, toPayload(values), { poAttachment: file || null });
   },
+  remove: (id) => poReceivedApi.remove(id),                                 // { data, message }; 404 NOT_FOUND
   calculateTotalContractValue,
   calculateGrossAmount,
   instalmentsMatchTotal,

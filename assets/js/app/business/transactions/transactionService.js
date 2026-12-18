@@ -38,6 +38,13 @@ function transactionPageUrl(page, id, type) {
   return url.href;
 }
 
+// View / Edit pages of one PO received or payment received (Blade: /etpl/transaction-details/{id}/{type}, /etpl/edit-transactions/{id}/{type}).
+export const transactionViewUrl = (id, type) => transactionPageUrl(VIEW_PAGE, id, type);
+export const transactionEditUrl = (id, type) => transactionPageUrl(EDIT_PAGE, id, type);
+
+// A file address the page may open: only a web address (http / https).
+export const downloadableUrl = (value) => (DOWNLOADABLE_URL.test(text(value)) ? text(value) : null);
+
 // PO_INSTALMENT -> the PO (poReceived, poId); PAYMENT -> the payment (paymentReceived, paymentId).
 function transactionOf(entry) {
   return entry.type === ENTRY_TYPE.PAYMENT

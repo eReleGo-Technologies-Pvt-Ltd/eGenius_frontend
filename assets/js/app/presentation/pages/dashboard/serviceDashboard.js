@@ -1,6 +1,6 @@
 import { dashboardService, OVERVIEW_KIND } from '../../../business/dashboard/dashboardService.js';
 import { formatRupees } from '../../../core/amountUtils.js';
-import { enhanceDatePickers } from '../../components/formPlugins.js';
+import { clearDatePicker, enhanceDatePickers } from '../../components/formPlugins.js';
 import { reportError } from '../../components/reportError.js';
 import { showAssociateOverview } from './associateOverview.js';
 import { resetPaymentPieChart, updatePaymentPieChart } from './paymentPieChart.js';
@@ -13,6 +13,14 @@ const MONTH_PICKER_SELECTOR = '#monthYearPicker';
 const MONEY_OPTIONS = { locale: 'en-IN' };       // Blade: Intl.NumberFormat('en-IN')
 const NOT_LOADED_TEXT = '-';                     // a card whose request failed
 const HEADING_ID = 'collectionOverviewHeading';
+const OVERALL_BUTTON_LOCK_MS = 1000;              // Blade showSpinner(): the Overall button spins and is disabled for one second
+
+// Collection Overview card link -> the card list it opens (Blade lines 1382-1384, set after each load).
+const COLLECTION_LINKS = [
+  ['collectionDetailsLink', 'totalPaymentCollection'],
+  ['renewalDetailsLink', 'totalPaymentRenewal'],
+  ['consolidatedDetailsLink', 'totalPaymentConsolidated'],
+];
 
 const count = (value) => String(value || 0);                                        // Blade: x || 0
 const money = (value) => formatRupees(value, MONEY_OPTIONS);                        // Blade: formatAmountAsIndianRupees(x)
@@ -39,6 +47,30 @@ const PO_RECEIVED_CARDS = [
   ['financialYearInvoiceValueOfPOReceived', (s) => moneyOrZero(s.financialYear.poReceivedAmount)],
   ['totalInstitutionsOfPOReceived', (s) => count(s.total.institutionCount)],
   ['totalInvoiceValueOfPOReceived', (s) => moneyOrZero(s.total.poReceivedAmount)],
+];
+
+// Blade: fetchPaymentReceivedDashboardData
+const PAYMENT_RECEIVED_CARDS = [
+  ['thisMonthTotalInstitutionsOfPaymentReceived', (s) => count(s.thisMonth.institutionCount)],
+  ['thisMonthInvoiceValueOfPaymentReceived', (s) => moneyOrZero(s.thisMonth.paymentReceivedAmount)],
+  ['lastMonthTotalInstitutionsOfPaymentReceived', (s) => count(s.lastMonth.institutionCount)],
+  ['lastMonthInvoiceValueOfPaymentReceived', (s) => moneyOrZero(s.lastMonth.paymentReceivedAmount)],
+  ['financialYearTotalInstitutionsOfPaymentReceived', (s) => count(s.financialYear.institutionCount)],
+  ['financialYearInvoiceValueOfPaymentReceived', (s) => moneyOrZero(s.financialYear.paymentReceivedAmount)],
+  ['totalInstitutionsOfPaymentReceived', (s) => count(s.total.institutionCount)],
+  ['totalInvoiceValueOfPaymentReceived', (s) => moneyOrZero(s.total.paymentReceivedAmount)],
+];
+
+// Blade: fetchPaymentOverdueDashboardData
+const OVERDUE_CARDS = [
+  ['lastThirtyDaysInstitutionCount', (s) => count(s.last30Days.institutionCount)],
+  ['lastThirtyDaysOverDueAmount', (s) => moneyOrZero(s.last30Days.overdueAmount)],
+  ['lastNinetyDaysInstitutionCount', (s) => count(s.days31To90.institutionCount)],
+  ['lastNinetyDaysOverDueAmount', (s) => moneyOrZero(s.days31To90.overdueAmount)],
+  ['lastOneEightyDaysInstitutionCount', (s) => count(s.days91To180.institutionCount)],
+  ['lastOneEightyDaysOverDueAmount', (s) => moneyOrZero(s.days91To180.overdueAmount)],
+  ['beyondOneEightyDaysInstitutionCount', (s) => count(s.beyond180Days.institutionCount)],
+  ['beyondOneEightyDaysOverDueAmount', (s) => moneyOrZero(s.beyond180Days.overdueAmount)],
 ];
 
 const COLLECTION_CARDS = [
@@ -80,17 +112,30 @@ export function showServiceDashboard(container) {
   let latestCollectionRequest = 0;
 
   // Blade: fetchPaymentCollectionDashboardData(selectedDate) + the heading; an older answer never overwrites a newer month.
+  // apiMonth null = every month (Overall Summary: allTime=true).
   function loadCollection(apiMonth) {
     const requestNumber = ++latestCollectionRequest;
     heading.textContent = dashboardService.collectionHeading(apiMonth);
     return loadSection(container, COLLECTION_CARDS, () => dashboardService.getPaymentCollectionSummary(apiMonth), {
       isCurrent: () => requestNumber === latestCollectionRequest,
       afterShown: (summary) => {
-        heading.textContent = dashboardService.collectionHeading(summary.month);
+        if (apiMonth) heading.textContent = dashboardService.collectionHeading(summary.month);
+        COLLECTION_LINKS.forEach(([id, type]) => container.querySelector(`#${id}`).setAttribute('href', dashboardService.collectionListUrl(type, apiMonth)));
         updatePaymentPieChart(summary.collection.amount, summary.renewal.amount);
       },
     });
   }
+
+  const picker = container.querySelector(MONTH_PICKER_SELECTOR);
+  const overallButton = container.querySelector('#overallCollectionData');
+  const overallSpinner = container.querySelector('#spinnerCollection');
+  overallButton.addEventListener('click', () => {
+    overallSpinner.hidden = false;
+    overallButton.disabled = true;
+    setTimeout(() => { overallSpinner.hidden = true; overallButton.disabled = false; }, OVERALL_BUTTON_LOCK_MS);
+    clearDatePicker(picker);
+    loadCollection(null);
+  });
 
   enhanceDatePickers(container, {
     selector: MONTH_PICKER_SELECTOR,
@@ -107,6 +152,8 @@ export function showServiceDashboard(container) {
   return Promise.all([
     loadSection(container, INSTITUTION_CARDS, dashboardService.getInstitutionSummary),
     loadSection(container, PO_RECEIVED_CARDS, dashboardService.getPoReceivedSummary),
+    loadSection(container, PAYMENT_RECEIVED_CARDS, dashboardService.getPaymentReceivedSummary),
+    loadSection(container, OVERDUE_CARDS, dashboardService.getOverdueSummary),
     loadCollection(dashboardService.currentMonth()),
     showAssociateOverview(container, OVERVIEW_KIND.TRANSACTION),
     showAssociateOverview(container, OVERVIEW_KIND.RENEWAL),

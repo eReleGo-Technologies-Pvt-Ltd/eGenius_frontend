@@ -129,17 +129,20 @@ export const ENDPOINTS = Object.freeze({
     LEDGER_OF_INSTITUTION: '/transactions/etpl/ledger',
     PO_MODULE_OPTIONS: '/module-tutorials/etpl/modules',
   }),
-  PAYMENT_COLLECTION: Object.freeze({
-    INVOICE_TOTALS: '/payment-collections/etpl/invoice-totals',
-    COLLECTION_TOTALS: '/payment-collections/etpl/collection-totals',
-    PENDING_TOTALS: '/payment-collections/etpl/pending-totals',
-  }),
 
   // Dashboard (the ETPL dashboard cards)
   DASHBOARD: Object.freeze({
     INSTITUTION_SUMMARY: '/dashboard/etpl/institution-summary',
     PO_RECEIVED_SUMMARY: '/dashboard/etpl/po-received-summary',
+    PAYMENT_RECEIVED_SUMMARY: '/dashboard/etpl/payment-received-summary',
     PAYMENT_COLLECTION_SUMMARY: '/dashboard/etpl/payment-collection-summary',
+    OVERDUE_SUMMARY: '/dashboard/etpl/overdue-summary',
+    PO_AMOUNTS: '/dashboard/etpl/po-amounts',
+    RECEIVED_AMOUNTS: '/dashboard/etpl/received-amounts',
+    PENDING_AMOUNTS: '/dashboard/etpl/pending-amounts',
+    OVERDUE_AMOUNTS: '/dashboard/etpl/overdue-amounts',
+    COLLECTION_AMOUNTS: '/dashboard/etpl/collection-amounts',
+    CONSOLIDATED_AMOUNTS: '/dashboard/etpl/consolidated-amounts',
     ASSOCIATE_TRANSACTION_OVERVIEW: '/dashboard/etpl/associate-transaction-overview',
     ASSOCIATE_TRANSACTIONS: '/dashboard/etpl/associate-transactions',
     ASSOCIATE_RENEWAL_OVERVIEW: '/dashboard/etpl/associate-renewal-overview',
